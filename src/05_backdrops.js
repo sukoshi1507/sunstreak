@@ -1,5 +1,5 @@
-// ---------------------------------------------------------------- parallax backdrops, 1024 px wide, wrapping
-const BW = 1024;
+// ---------------------------------------------------------------- parallax backdrops, 1024 px wide (HD: 2048), wrapping
+let BW = 1024; const LN = () => HD ? 30 : 15; // HD layers use two 30-step ramps instead of 15
 class Layer { constructor(h) { this.h = h; this.d = new Uint8Array(BW * h); } set(x, y, v) { if (y >= 0 && y < this.h) this.d[(y | 0) * BW + (x & BW - 1)] = v; } get(x, y) { return y >= 0 && y < this.h ? this.d[(y | 0) * BW + (x & BW - 1)] : 0; }
   dith(x, y, v) { this.set(x, y, clamp(Math.floor(v + (bay(x, y) + .5) / 64), 1, 15)); }
   dith2(x, y, v) { this.set(x, y, clamp(16 + Math.floor(v + (bay(x, y) + .5) / 64), 16, 31)); } }

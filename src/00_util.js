@@ -1,6 +1,10 @@
 // ---------------------------------------------------------------- core: framebuffer, colour, random
-const W = 320, H = 200, N = W * H;
-const fb = new Uint32Array(N);
+// Two native grids: 320x200 (K = 1, the original) and 640x360 (K = 1.8). Layout is written in 320x200 units and mapped by
+// U (lengths, rows), UX (columns, from the centre) and AX (columns anchored to an edge of the wider picture).
+let HD = 0, K = 1, W = 320, H = 200, N = W * H, CX = 160;
+let fb = new Uint32Array(N);
+const U = v => HD ? Math.round(v * K) : v, UX = x => HD ? Math.round(CX + (x - 160) * K) : x, AX = (x, a) => !HD ? x : a === 'l' ? Math.round(x * K) : a === 'r' ? Math.round(W - (320 - x) * K) : UX(x);
+const hd = (a, b) => HD ? b : a;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = t => t * t * (3 - 2 * t);
@@ -37,3 +41,5 @@ function px(x, y, c) { if (x >= 0 && x < W && y >= 0 && y < H) fb[y * W + x] = c
 function rect(x, y, w, h, c) { const x1 = Math.min(W, x + w), y1 = Math.min(H, y + h); x = Math.max(0, x); for (y = Math.max(0, y); y < y1; y++) fb.fill(c, y * W + x, Math.max(y * W + x, y * W + x1)); }
 // Checkerboard / Bayer darkening: the 16-bit way to do translucency
 function shade(x, y, w, h, c, lvl) { for (let j = Math.max(0, y); j < Math.min(H, y + h); j++) for (let i = Math.max(0, x); i < Math.min(W, x + w); i++) if (bay(i, j) < lvl) fb[j * W + i] = c; }
+// a small round dot for the HD grid
+function dot(x, y, r, c) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + .5) px(x + i, y + j, c); }

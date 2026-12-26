@@ -1,11 +1,12 @@
 // ---------------------------------------------------------------- terrain and wall textures: 64x64, 8 shades, with mips
-const TEX = {};
-{
+const TEX = {}; let TS = 64, TM = 63, TB = 6, TK = 1, MS = 8; // HD: 128x128 texels, twice as fine, in 16 shades
+function buildTex() { TS = HD ? 128 : 64; TM = TS - 1; TB = HD ? 7 : 6; TK = TS / 64; MS = HD ? 16 : 8;
   const mk = (name, seed, f, sc = 4, o = {}) => {
-    const r = RNG(seed), base = new Float32Array(4096); const n = Array.from({ length: 4096 }, r); const vn = (x, y, s) => { const g = 64 / s, X = x / s, Y = y / s, i = X | 0, j = Y | 0, a = smooth(X - i), b = smooth(Y - j), q = (i, j) => n[(j % g) * 64 + (i % g)]; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); };
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) base[y * 64 + x] = f(x, y, vn, n[y * 64 + x]);
-    const mips = []; let cur = base; for (let l = 0; l < 7; l++) { const b = 1 << l, a = new Uint8Array(4096); for (let y = 0; y < 64; y += b) for (let x = 0; x < 64; x += b) { let s = 0, t = 0; for (let j = 0; j < b; j++) for (let i = 0; i < b; i++) { const v = base[(y + j) * 64 + x + i]; if (v < 0) t++; else s += v; } const v = t > b * b / 2 ? 255 : clamp(Math.round(s / (b * b - t)), 0, 7); for (let j = 0; j < b; j++) a.fill(v, (y + j) * 64 + x, (y + j) * 64 + x + b); } mips.push(a); }
-    TEX[name] = { m: mips, sc, ...o };
+    const r = RNG(seed); const n = Array.from({ length: 4096 }, r); const vn = (x, y, s) => { const g = 64 / s, X = x / s, Y = y / s, i = X | 0, j = Y | 0, a = smooth(X - i), b = smooth(Y - j), q = (i, j) => n[(j % g) * 64 + (i % g)]; return lerp(lerp(q(i, j), q(i + 1, j), a), lerp(q(i, j + 1), q(i + 1, j + 1), a), b); };
+    const A = TS * TS, base = new Float32Array(A), g2 = HD ? (q => Array.from({ length: A }, q))(RNG(seed + 900)) : n, soft = HD && !o.hard && !name.startsWith('w_') && !o.water;
+    for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { let v = f(x / TK, y / TK, vn, g2[y * TS + x]); if (HD && v >= 0) v = Math.max(0, (v + (soft ? (vn(x / 2, y / 2, 2) - .5) * .9 : 0)) * 15 / 7); base[y * TS + x] = v; }
+    const mips = []; for (let l = 0; l < TB + 1; l++) { const b = 1 << l, a = new Uint8Array(A); for (let y = 0; y < TS; y += b) for (let x = 0; x < TS; x += b) { let s = 0, t = 0; for (let j = 0; j < b; j++) for (let i = 0; i < b; i++) { const v = base[(y + j) * TS + x + i]; if (v < 0) t++; else s += v; } const v = t > b * b / 2 ? 255 : clamp(Math.round(s / (b * b - t)), 0, MS - 1); for (let j = 0; j < b; j++) a.fill(v, (y + j) * TS + x, (y + j) * TS + x + b); } mips.push(a); }
+    TEX[name] = { m: mips, ...o, sc: sc * TK };
   };
   mk('sand', 1, (x, y, v, n) => 3.6 + (v(x, y, 8) - .5) * 3 + (n > .95 ? 2 : n < .05 ? -2.5 : 0));
   mk('grass', 2, (x, y, v, n) => 3.5 + (v(x, y, 4) - .5) * 5 + (v(x, y, 16) - .5) * 3 + (n > .93 ? 2 : 0));
@@ -30,7 +31,7 @@ const TEX = {};
   mk('w_city', 22, (x, y, v, n) => { const X = x % 8, Y = y % 6, b = x >> 5; if (x % 32 < 1) return 0; if (y > 53) return X === 0 || y === 54 ? 1 : (Math.floor(x / 8) * 7 % 5 < 3 ? 7 : 4); const on = ((x >> 3) * 13 + (y / 6 | 0) * 29 + b * 7) % 11; return X > 1 && X < 7 && Y > 1 ? (on < 3 ? 7 : on < 6 ? 5 : 2) : 1; }, 1.6);
   mk('w_ice', 23, (x, y, v, n) => 4 + (v((x + y) % 64, y, 8) - .5) * 5 + ((x * 2 + y + (v(x, y, 16) * 20 | 0)) % 23 < 2 ? 2.5 : 0) - y * .02, 2);
   mk('w_tunnel', 24, (x, y, v, n) => (y > 20 && y < 26 ? (x % 32 < 14 ? 7 : 2) : y > 52 ? (x % 8 < 4 ? 6 : 1) : x % 16 === 0 || y % 9 === 0 ? 1 : 3 + (n > .9 ? .8 : 0)), 3);
-  mk('w_bamboo', 25, (x, y, v, n) => { const c = x % 5, k = (x / 5 | 0) * 17 % 13; if (y < k + 4 && c !== 2) return y > k && n > .35 ? 5 : -1; return c === 4 ? 0 : (y + k * 3) % 13 === 0 ? 1 : [3, 6, 5, 3][c]; }, 3.2);
+  mk('w_bamboo', 25, (x, y, v, n) => { const c = x % 5 | 0, k = (x / 5 | 0) * 17 % 13; if (y < k + 4 && c !== 2) return y > k && n > .35 ? 5 : -1; return c === 4 ? 0 : (y + k * 3) % 13 === 0 ? 1 : [3, 6, 5, 3][c]; }, 3.2);
   mk('w_reef', 26, (x, y, v, n) => { const t = v(x, 0, 8) * 22; if (y < t) return -1; return 2.5 + (v(x, y, 8) - .5) * 5 + (y < t + 3 ? 3 : 0) + (n > .94 ? 2 : 0); }, 2);
   mk('w_lava', 27, (x, y, v, n) => { const c = Math.abs(v(x, y, 16) - .5) + Math.abs(v(x, y, 8) - .5) * .5; return c < .05 ? 7 : c < .08 ? 5 : 2 + (v(x, y, 8) - .5) * 3; }, 2);
   mk('w_rail', 28, (x, y) => (y < 8 || (y > 26 && y < 36) ? -1 : y < 36 ? (y < 12 ? 7 : y > 22 ? 2 : 5) : x % 12 < 2 ? 3 : -1), 3);
@@ -39,3 +40,4 @@ const TEX = {};
   mk('w_hedge', 31, (x, y, v, n) => { if (y < v(x, 0, 4) * 10) return -1; return 3 + (v(x, y, 4) - .5) * 6 - y * .02 + (n > .92 ? 3 : 0); }, 4);
   mk('w_crystal', 32, (x, y, v) => { const t = Math.abs(x % 16 - 8) * 5 + ((x >> 4) * 11 % 3) * 7; if (y < t) return -1; return x % 16 < 8 ? 5.5 - y * .03 + ((x + y) % 11 === 0 ? 1.5 : 0) : 2.5 + ((x - y + 64) % 13 === 0 ? 2 : 0); }, 1.8);
 }
+buildTex();

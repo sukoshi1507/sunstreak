@@ -5,8 +5,11 @@ const F57 = {};
   d.forEach((h, i) => { const a = []; for (let k = 0; k < 10; k += 2) a.push(parseInt(h.substr(k, 2), 16)); let l = 0, r = 4; while (l < 4 && !a[l]) l++; while (r > 0 && !a[r]) r--; if (i === 0) { l = 0; r = 2; } F57[String.fromCharCode(32 + i)] = i >= 16 && i < 26 ? a : a.slice(l, r + 1); });
 }
 F57['|'] = [0x7f, 0x7f]; const textW = s => { let w = 0; for (const c of s) w += (F57[c] || F57[' ']).length + 1; return w - 1; };
+const F2 = new Map(); // the same letters redrawn on a 2x grid with rounded diagonals
+function glyph2(ch) { let r = F2.get(ch); if (r) return r; const g = F57[ch] || F57[' '], w = g.length, at = (x, y) => x >= 0 && x < w && y >= 0 && y < 8 ? g[x] >> y & 1 : 0; r = []; for (let y = 0; y < 8; y++) for (let x = 0; x < w; x++) { const p = at(x, y), a = at(x, y - 1), b = at(x + 1, y), c = at(x - 1, y), d = at(x, y + 1), q = [c === a && c !== d && a !== b ? a : p, a === b && a !== c && b !== d ? b : p, d === c && d !== b && c !== a ? c : p, b === d && b !== a && d !== c ? d : p]; for (let i = 0; i < 4; i++) if (q[i]) r.push(x * 2 + (i & 1), y * 2 + (i >> 1)); } r.w = w * 2 + 2; F2.set(ch, r); return r; }
+function text2(s, x, y, c, o) { const g = [...s].map(glyph2); x = Math.round(x - (textW(s) * 2) * (o.align || 0)); const pass = (dx, dy, col) => { let cx = x + dx; for (const q of g) { for (let i = 0; i < q.length; i += 2) px(cx + q[i], y + dy + q[i + 1], col); cx += q.w; } }; if (o.ol !== undefined) { for (const [i, j] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [2, 1], [1, 2], [2, 2]]) pass(i, j, o.ol); } if (o.sh !== undefined) { pass(1, 1, o.sh); pass(2, 2, o.sh); } pass(0, 0, c); }
 function text(s, x, y, c, o = {}) { // o.align 0 left .5 centre 1 right; o.sh shadow, o.ol outline
-  s = String(s).toUpperCase(); x = Math.round(x - textW(s) * (o.align || 0)); y |= 0;
+  s = String(s).toUpperCase(); if (HD) return text2(s, AX(x, o.a), U(y), c, o); x = Math.round(x - textW(s) * (o.align || 0)); y |= 0;
   const pass = (dx, dy, col) => { let cx = x + dx; for (const ch of s) { const g = F57[ch] || F57[' ']; for (let i = 0; i < g.length; i++) for (let b = 0; b < 8; b++) if (g[i] >> b & 1) px(cx + i, y + dy + b, typeof col === 'function' ? col(b, cx + i) : col); cx += g.length + 1; } };
   if (o.ol !== undefined) { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (i || j) pass(i, j, o.ol); }
   if (o.sh !== undefined) pass(1, 1, o.sh);
@@ -20,9 +23,9 @@ const strokeW = (s, u, gap) => { let w = 0; for (const c of s) w += (c === ' ' ?
 const bigCache = new Map();
 function big(s, o) { // o: h cap height, t thickness, sx x-stretch, shear, grad [hex], ol outline, sh shadow [dx,dy,hex]
   s = String(s).toUpperCase();
-  const key = s + JSON.stringify(o); let b = bigCache.get(key); if (b) return b;
+  const key = s + JSON.stringify(o); let b = bigCache.get(key); if (b) return b; if (HD) o = { ...o, h: Math.round(o.h * K), t: (o.t || Math.max(2, o.h / 6)) * K, gap: o.gap === undefined ? undefined : o.gap * K, sh: o.sh && [Math.round(o.sh[0] * K), Math.round(o.sh[1] * K), o.sh[2]] };
   const h = o.h, t = o.t || Math.max(2, h / 6), uy = (h - t) / 6, ux = uy * (o.sx || .85), gap = t + (o.gap ?? Math.max(1, h / 12)), sh = o.shear || 0;
-  const pad = 2 + (o.sh ? Math.max(Math.abs(o.sh[0]), Math.abs(o.sh[1])) : 0) + (o.ol2 ? 1 : 0), tw = Math.ceil(strokeW(s, ux, gap) + t + Math.abs(sh) * h), w = tw + pad * 2, hh = h + pad * 2;
+  const pad = 2 + (o.sh ? Math.max(Math.abs(o.sh[0]), Math.abs(o.sh[1])) : 0) + (o.ol2 ? 1 + HD : 0) + HD, tw = Math.ceil(strokeW(s, ux, gap) + t + Math.abs(sh) * h), w = tw + pad * 2, hh = h + pad * 2;
   const m = new Uint8Array(w * hh);
   let cx = t / 2;
   for (const c of s) {
@@ -40,10 +43,10 @@ function big(s, o) { // o: h cap height, t thickness, sx x-stretch, shear, grad 
   const p = new Uint32Array(w * hh), gr = (o.grad || ['#ffffff']).map(hex);
   const put = (dx, dy, c) => { for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { const X = x + dx, Y = y + dy; if (X >= 0 && X < w && Y >= 0 && Y < hh) p[Y * w + X] = c; } };
   if (o.sh) { const c = ink(o.sh[2]), n = Math.max(Math.abs(o.sh[0]), Math.abs(o.sh[1])); for (let i = n; i > 0; i--) { const X = Math.round(o.sh[0] * i / n), Y = Math.round(o.sh[1] * i / n); for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) put(X + a, Y + e, c); } }
-  if (o.ol2) { const c = ink(o.ol2); for (let a = -2; a < 3; a++) for (let e = -2; e < 3; e++) if (Math.abs(a) + Math.abs(e) < 4) put(a, e, c); }
-  if (o.ol) { const c = ink(o.ol); for (let a = -1; a < 2; a++) for (let e = -1; e < 2; e++) put(a, e, c); }
+  if (o.ol2) { const c = ink(o.ol2); const n = 2 + HD; for (let a = -n; a <= n; a++) for (let e = -n; e <= n; e++) if (Math.abs(a) + Math.abs(e) < 4 + HD) put(a, e, c); }
+  if (o.ol) { const c = ink(o.ol), n = 1 + HD; for (let a = -n; a <= n; a++) for (let e = -n; e <= n; e++) if (Math.abs(a) + Math.abs(e) < 4) put(a, e, c); }
   for (let y = 0; y < hh; y++) { const f = clamp((y - pad) / Math.max(1, h - 1), 0, 1) * (gr.length - 1); for (let x = 0; x < w; x++) if (m[y * w + x]) { let k = Math.floor(f + (bay(x, y) + .5) / 64 * (o.hard ? 0 : 1) + (o.hard ? .5 : 0)); let c = p3(gr[clamp(k, 0, gr.length - 1)]); if (o.hi && y > 0 && !m[(y - 1) * w + x]) c = ink(o.hi); p[y * w + x] = c; } }
   b = { w, h: hh, p, pad }; if (bigCache.size > 400) bigCache.clear(); bigCache.set(key, b); return b;
 }
 function blit(b, x, y, clipX0 = 0, clipX1 = W) { x = Math.round(x); y = Math.round(y); for (let j = 0; j < b.h; j++) { const Y = y + j; if (Y < 0 || Y >= H) continue; for (let i = 0; i < b.w; i++) { const c = b.p[j * b.w + i], X = x + i; if (c && X >= clipX0 && X < clipX1) fb[Y * W + X] = c; } } }
-const bigC = (s, x, y, o, al = .5) => { const b = big(s, o); blit(b, x - b.w * al, y - b.pad); return b; };
+const bigC = (s, x, y, o, al = .5) => { const b = big(s, o); blit(b, UX(x) - b.w * al, U(y) - b.pad); return b; };

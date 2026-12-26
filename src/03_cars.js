@@ -21,26 +21,30 @@ class Mesh {
     for (let s = 0; s + 1 < pt.length; s++) for (let i = 0; i + 1 < pt[s].length; i++) this.q([pt[s][i], pt[s][i + 1], pt[s + 1][i + 1], pt[s + 1][i]], m, { sm: 1 });
     this.q(pt[0], m); this.q([...pt[pt.length - 1]].reverse(), m); return this;
   }
-  sph(x, y, z, rx, ry, rz, m, n = 8) { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const P = (i, j) => { const a = i / n * Math.PI, b = j / n * TAU; return [x + rx * Math.sin(a) * Math.cos(b), y + ry * Math.cos(a), z + rz * Math.sin(a) * Math.sin(b)]; }; const v = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; this.q(v, m, { nv: v.map(p => { const a = (p[0] - x) / rx, b = (p[1] - y) / ry, c = (p[2] - z) / rz, l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; }) }); } return this; }
-  wheel(x, y, z, r, w, ph, hub = 'gold') { const n = 14; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, p = (a, s) => [x + s * w / 2, y + Math.cos(a) * r, z + Math.sin(a) * r]; this.q([p(a, -1), p(a, 1), p(b, 1), p(b, -1)], 'tyre', { sh: ((i + ph) % 4 < 2 ? .7 : .25) }); for (const s of [-1, 1]) { this.q([p(a, s), p(b, s), [x + s * w / 2, y, z]], 'tyre', { sh: .35 }); const h = (a) => [x + s * (w / 2 + .01), y + Math.cos(a) * r * .62, z + Math.sin(a) * r * .62]; this.q([h(a), h(b), [x + s * (w / 2 + .01), y, z]], hub, { sh: (i + ph) % 3 ? .75 : .2 }); } } return this; }
+  sph(x, y, z, rx, ry, rz, m, n = 8) { if (HD) n = Math.round(n * 1.6); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const P = (i, j) => { const a = i / n * Math.PI, b = j / n * TAU; return [x + rx * Math.sin(a) * Math.cos(b), y + ry * Math.cos(a), z + rz * Math.sin(a) * Math.sin(b)]; }; const v = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; this.q(v, m, { nv: v.map(p => { const a = (p[0] - x) / rx, b = (p[1] - y) / ry, c = (p[2] - z) / rz, l = Math.hypot(a, b, c) || 1; return [a / l, b / l, c / l]; }) }); } return this; }
+  wheel(x, y, z, r, w, ph, hub = 'gold') { const n = 14; if (HD) return this.wheelHD(x, y, z, r, w, ph, hub); for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, p = (a, s) => [x + s * w / 2, y + Math.cos(a) * r, z + Math.sin(a) * r]; this.q([p(a, -1), p(a, 1), p(b, 1), p(b, -1)], 'tyre', { sh: ((i + ph) % 4 < 2 ? .7 : .25) }); for (const s of [-1, 1]) { this.q([p(a, s), p(b, s), [x + s * w / 2, y, z]], 'tyre', { sh: .35 }); const h = (a) => [x + s * (w / 2 + .01), y + Math.cos(a) * r * .62, z + Math.sin(a) * r * .62]; this.q([h(a), h(b), [x + s * (w / 2 + .01), y, z]], hub, { sh: (i + ph) % 3 ? .75 : .2 }); } } return this; }
 }
+Mesh.prototype.wheelHD = function (x, y, z, r, w, ph, hub) { // rounder tyre, tread, rim lip and five spokes
+  const n = 28; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, c = (i + .5) / n * TAU, p = (a, s, R = r) => [x + s * w / 2, y + Math.cos(a) * R, z + Math.sin(a) * R], in_ = (a, s, R) => [x + s * (w / 2 + .01), y + Math.cos(a) * R, z + Math.sin(a) * R]; this.q([p(a, -1), p(a, 1), p(b, 1), p(b, -1)], 'tyre', { sh: ((i + ph * 2) % 8 < 4 ? .72 : .3) }); for (const s of [-1, 1]) { this.q([p(a, s), p(b, s), [x + s * w / 2, y, z]], 'tyre', { sh: .32 }).q([in_(a, s, r * .7), in_(b, s, r * .7), in_(b, s, r * .6), in_(a, s, r * .6)], hub, { sh: .55 + .4 * Math.cos(c - .6), dz: .012 }).q([in_(a, s, r * .6), in_(b, s, r * .6), in_(c, s, 0)], hub, { sh: (i + ph * 1.4) % 5.6 < 2.6 ? .8 : .12, dz: .01 }); } } return this; };
 const LV = (() => { const v = [-.45, .78, -.5], l = Math.hypot(...v); return v.map(a => a / l); })();
 // view: {yaw, pitch, roll, cam:[x,y,z], f, w, h, cx, hy, ss, y0}
-function renderMesh(ms, v) {
-  const ss = v.ss || 4, w = v.w * ss, h = v.h * ss, col = new Uint8ClampedArray(w * h * 4), zb = new Float32Array(w * h).fill(1e9);
+function renderMesh(ms, v) { const g = meshSteps(ms, v); let r; do r = g.next(); while (!r.done); return r.value; }
+function* meshSteps(ms, v) { let done = 0; // pauses now and then, so a model can be drawn over several frames
+  const ss = v.ss || 4, sk = ss * K, w = Math.round(Math.round(v.w * K) * ss), h = Math.round(Math.round(v.h * K) * ss), col = new Uint8ClampedArray(w * h * 4), zb = new Float32Array(w * h).fill(1e9);
   const cy = Math.cos(v.yaw || 0), sy = Math.sin(v.yaw || 0), cp = Math.cos(v.pitch || 0), sp = Math.sin(v.pitch || 0), cr = Math.cos(v.roll || 0), sr = Math.sin(v.roll || 0), pz = v.pz ?? 2, py = v.py ?? .4;
   const rot = p => { let x = p[0], y = p[1] - py, z = p[2] - pz, t; t = x * cr - y * sr; y = x * sr + y * cr; x = t; t = y * cp - z * sp; z = y * sp + z * cp; y = t; t = x * cy + z * sy; z = -x * sy + z * cy; x = t; return [x, y + py, z + pz]; };
   const rn = n => { const a = rot([n[0], n[1] + py, n[2] + pz]); return [a[0], a[1] - py, a[2] - pz]; };
   const F = ms.f.map(f => { const p = f.v.map(rot), a = p[0], b = p[1], c = p[2]; let n = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])]; const l = Math.hypot(...n) || 1; n = n.map(q => q / l); const to = [v.cam[0] - a[0], v.cam[1] - a[1], v.cam[2] - a[2]]; if (n[0] * to[0] + n[1] * to[1] + n[2] * to[2] < 0) n = n.map(q => -q); return { p, n, f }; });
-  const acc = new Map(), K = p => p.map(q => Math.round(q * 200)).join();
-  for (const g of F) if (g.f.sm) for (const p of g.p) { const k = K(p); (acc.get(k) || acc.set(k, []).get(k)).push(g.n); }
+  const acc = new Map(), KEY = p => p.map(q => Math.round(q * 200)).join();
+  for (const g of F) if (g.f.sm) for (const p of g.p) { const k = KEY(p); (acc.get(k) || acc.set(k, []).get(k)).push(g.n); }
+  if (HD) yield;
   for (const g of F) {
-    const r = RAMPS[g.f.m] ? RAMPS[g.f.m].map(hex) : [hex(g.f.m)], N_ = r.length;
+    if (HD && !(++done & 7)) yield; const r = RAMPS[g.f.m] ? HD ? ramp3(RAMPS[g.f.m].map(hex), RAMPS[g.f.m].length * 2 - 1) : RAMPS[g.f.m].map(hex) : [hex(g.f.m)], N_ = r.length;
     const vs = g.p.map((p, i) => {
-      let n = g.n; if (g.f.sm) { let s = [0, 0, 0]; for (const o of acc.get(K(p))) if (o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > .72) s = [s[0] + o[0], s[1] + o[1], s[2] + o[2]]; const l = Math.hypot(...s) || 1; n = s.map(q => q / l); } else if (g.f.nv) n = rn(g.f.nv[i]);
+      let n = g.n; if (g.f.sm) { let s = [0, 0, 0]; for (const o of acc.get(KEY(p))) if (o[0] * n[0] + o[1] * n[1] + o[2] * n[2] > .72) s = [s[0] + o[0], s[1] + o[1], s[2] + o[2]]; const l = Math.hypot(...s) || 1; n = s.map(q => q / l); } else if (g.f.nv) n = rn(g.f.nv[i]);
       const e = [p[0] - v.cam[0], p[1] - v.cam[1], p[2] - v.cam[2]], el = Math.hypot(...e), d = (n[0] * e[0] + n[1] * e[1] + n[2] * e[2]) / el, ry = e[1] / el - 2 * d * n[1];
       let s = g.f.sh; if (s === undefined) { const df = Math.max(0, n[0] * LV[0] + n[1] * LV[1] + n[2] * LV[2]); s = .16 + df * .52; if (g.f.sm) s += ry > .02 ? .16 * Math.min(1, ry * 1.6) * (1 - df * .5) : -.12; s += Math.pow(Math.max(0, df), 24) * .4; }
-      const z = p[2] - v.cam[2]; return [(v.cx + v.f * (p[0] - v.cam[0]) / z) * ss, (v.hy - v.f * (p[1] - v.cam[1]) / z) * ss, z, s];
+      const z = p[2] - v.cam[2]; return [(v.cx + v.f * (p[0] - v.cam[0]) / z) * sk, (v.hy - v.f * (p[1] - v.cam[1]) / z) * sk, z, s];
     });
     for (let i = 1; i + 1 < vs.length; i++) {
       const [A, B, C] = [vs[0], vs[i], vs[i + 1]]; if (A[2] < .2 || B[2] < .2 || C[2] < .2) continue; const ar = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(ar) < 1e-6) continue;
@@ -127,10 +131,18 @@ const TRAFFIC = {
   ufo: { L: 3.2, w: 2.2, f(m, c) { m.sph(0, .7, 1.4, 1.1, .3, 1.2, 'silver', 12).sph(0, .76, 1.4, .8, .3, .86, c, 10).sph(0, 1.0, 1.4, .48, .5, .5, 'glass', 10); m.sph(0, 1.05, 1.4, .24, .28, .24, 'green', 8); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; m.sph(Math.cos(a) * 1.0, .66, 1.4 + Math.sin(a) * 1.08, .1, .09, .1, ['#ffe040', '#ff4060', '#40e8ff'][i % 3], 5); } } }
 };
 const trafCache = new Map();
-function trafficSprite(type, color, view) { // view -3..3: how far to the side it is seen from
+function trafficSprite(type, color, view) { const k = type + color + view, c = trafCache.get(k); if (c) return c; const g = trafSteps(type, color, view); let r; do r = g.next(); while (!r.done); return r.value; }
+// HD: each car is modelled a few milliseconds per frame while it is still far away; until then its closest finished view is used
+const trafJobs = new Map();
+function trafficView(type, color, view, z) {
+  const ask = v => { const k = type + color + v; if (Math.abs(v) < 4 && !trafCache.has(k) && !trafJobs.has(k)) trafJobs.set(k, trafSteps(type, color, v)); }; const c = trafCache.get(type + color + view); if (c) { if (z < 260 && view) ask(view + Math.sign(view)); else if (z < 260) { ask(1); ask(-1); } return c; }
+  ask(view); for (let d = 1; d < 7; d++) for (const v of [view - d, view + d]) { const q = trafCache.get(type + color + v); if (q) return q; } return z > 220 ? null : trafficSprite(type, color, view);
+}
+function trafficPump(ms) { const t = performance.now(); for (const [k, g] of trafJobs) { if (trafCache.has(k)) { trafJobs.delete(k); continue; } for (;;) { if (g.next().done) { trafJobs.delete(k); break; } if (performance.now() - t > ms) return; } if (performance.now() - t > ms) return; } }
+function* trafSteps(type, color, view) { // view -3..3: how far to the side it is seen from
   const k = type + color + view; let s = trafCache.get(k); if (s) return s; const T = TRAFFIC[type], m = new Mesh(); T.f(m, color);
   const dz = 9, cx = -view * 1.15 * dz / 5, big_ = T.w > 2.2 ? 1 : 0; const f = 46 * (dz), hh = type === 'truck' || type === 'bus' ? 3.3 : type === 'ducks' || type === 'pickup' ? 3 : 2.2;
   const wm = T.w + 1.3 + Math.abs(view) * T.L * .16, w = Math.round(wm * 46), h = Math.round((hh + .3) * 46), off = view * T.L * .055 * 46;
-  s = new Spr(type, 1, 1, 1, null, {}); const cam = [cx, 2.35, -dz]; const r = renderMesh(m, { cam, f, w, h, cx: w / 2 + f * cx / dz - off, hy: h - 6 - 46 * 2.35, ss: 2, }); s.fromRGBA(r.d, r.w, r.h); s.wm = w / 46; s.off = off / 46; s.lift = 0;
+  s = new Spr(type, 1, 1, 1, null, {}); const cam = [cx, 2.35, -dz]; const r = yield* meshSteps(m, { cam, f, w, h, cx: w / 2 + f * cx / dz - off, hy: h - 6 - 46 * 2.35, ss: hd(2, 1.4), }); if (HD) yield; s.fromRGBA(r.d, r.w, r.h); if (HD) { yield; s.mips(); } s.wm = w / 46; s.off = off / 46; s.lift = 0;
   let y1 = 0; for (let j = s.mi.length - 1; j >= 0; j--) if (s.mi[j]) { y1 = (j / s.mw | 0) + 1; break; } s.lift = s.mh - y1; trafCache.set(k, s); return s;
 }

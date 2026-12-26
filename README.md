@@ -1,5 +1,5 @@
 # SUNSTREAK
-An arcade racer in 320x200 real pixels: eight worlds, 24 checkpoints, about 24 minutes flat out.
+An arcade racer in 320x200 real pixels, with an optional 640x360 HD mode: eight worlds, 24 checkpoints, about 24 minutes flat out.
 
 ## Browser: open `index.html`
 | | |
@@ -9,7 +9,11 @@ An arcade racer in 320x200 real pixels: eight worlds, 24 checkpoints, about 24 m
 | P / Esc | pause |
 | C | CRT filter on / off |
 | M | music on / off |
+| H | 320x200 / 640x360 HD (on the title screen, also in the menu) |
 | Gamepad, touch | supported |
+
+The HD mode redraws every sprite, car, texture and skyline for a 16:9 grid of 640x360 square pixels; it takes a few
+seconds to draw when you switch it on. The game itself (track, traffic, clock) is the same in both.
 
 Continue from the last stage you reached. `node build.mjs` rebuilds `index.html` from `src/`.
 
