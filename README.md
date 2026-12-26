@@ -1,4 +1,7 @@
-# SUNSTREAK
+# SUNSTREAK 1.0
+
+Release 1.0.1 uses the tested 0.5.1 build. [MiSTer SD and HD](https://github.com/sukoshi1507/sunstreak-pinedra) · [Performance tests](PERF-0.5.1.md)
+
 An arcade racer in 320x200 real pixels, with an optional 640x360 HD mode: eight worlds, 24 checkpoints, about 24 minutes flat out.
 
 [Guide de pilotage illustré en français](guide-sunstreak.html) · MiSTer, clavier et tactile.
@@ -64,7 +67,7 @@ in metres stays visible even when the other car leaves the screen. The split in
 seconds compares your times at the same spot on the road.
 
 ## Game Boy Advance: `gba/sunstreak.gba`
-[GBA 0.5.0 notes and test results](GBA-0.5.0.md). Press Down once from Start Game, then A to preview Grand Tour. Steer through the gates to choose your route. Hold A to fire in raids or use B at the briefing to skip.
+[GBA 0.5.1 performance and MiSTer tests](PERF-0.5.1.md) · [Controls](GBA-0.5.0.md#jouer). Press Down once from Start Game, then A to preview Grand Tour. Steer through the gates to choose your route. Hold A to fire in raids or use B at the briefing to skip.
 
 240x160, targeting 60 fps, saves to SRAM. D-pad steers, A gas, B or L brake, Start pause.
 

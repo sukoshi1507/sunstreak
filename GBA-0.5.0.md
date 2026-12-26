@@ -1,6 +1,8 @@
 # SUNSTREAK GBA · 0.5.0
 
-[ROM jouable](gba/sunstreak.gba) · [Grand Tour](GRAND-TOUR.md) · [Guide illustré](guide-sunstreak.html) · [Historique 0.4.1](GBA-0.4.1.md)
+[Version actuelle et mesures sur MiSTer](PERF-0.5.1.md) · [Grand Tour](GRAND-TOUR.md) · [Guide illustré](guide-sunstreak.html)
+
+Les empreintes et le nom de fichier ci-dessous concernent la version historique 0.5.0.
 
 Dans le cœur GBA du MiSTer, choisir `SUNSTREAK-050-8964352d.gba` dans `/media/usb0/games/GBA/`. Le fichier local et la copie MiSTer ont la même empreinte SHA-256, `8964352da7a8af1459ffdb772dba24ad740a621fd2eb8d17368ece6473db21b6`.
 

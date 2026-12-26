@@ -1,5 +1,6 @@
 // Diagnostic ROM only. Exercise the real menus, physics, timers and route
 // transitions. Shorten straight-line driving by jumping within each leg.
+static int qaDino,qaLost;
 static int qaTick,qaSide,qaMiss,qaFrames,qaDone,qaMask,qaBoost,qaRaids,qaFail,qaWeather,qaNight,qaSlide,qaCuts,qaHydro;
 static u32 qaKeys(void){
   static int lastState=-1,lastLeg=-1;
@@ -17,6 +18,15 @@ static u32 qaKeys(void){
         car[0].lane=car[0].x=0;car[0].v=FX(42);car[0].wait=90;
         P.v=FX(76);P.gear=5;P.st=P.x=0;
       }
+    }
+    // Sustain full-speed traffic and ash before the normal route checks.
+    if(G.stage==5 && t>=2){
+      if(t<=3601){
+        if(t==2)P.v=VMAX;
+        g_auto=1;
+        return K_A;
+      }
+      g_auto=0;t-=3600;
     }
     if(t==100&&G.stage==0&&P.v==FX(92))qaBoost++;
     if(t==120){
@@ -58,14 +68,14 @@ static u32 qaKeys(void){
     if(tour.route!=(qaSide?7:0)||!book.best[tour.route])qaFail++;
     if(!qaSide){qaSide=1;return K_A;}
     records(0);
-    if(!book.best[0]||!book.best[7]||qaBoost!=2||qaWeather!=10||qaRaids!=3||qaNight!=10||qaCuts!=10||qaSlide!=2||qaHydro!=1||qaMask!=255)qaFail++;
+    if(qaDino!=3600||qaLost||!book.best[0]||!book.best[7]||qaBoost!=2||qaWeather!=10||qaRaids!=3||qaNight!=10||qaCuts!=10||qaSlide!=2||qaHydro!=1||qaMask!=255)qaFail++;
     qaDone=1;
   }
   return 0;
 }
 static void qaResult(void){
   center(qaFail?"CHECK FAILED":"GBA TEST OK",18,U_FYEL);
-  const char *names[]={"NIGHTS","DRIFTS","CUTS","HYDRO","FRAMES","MISSED"};
-  int v[]={qaNight,qaSlide,qaCuts,qaHydro,qaFrames,qaMiss};
+  const char *names[]={"DINO","DINO LOST","CUTS","HYDRO","FRAMES","MISSED"};
+  int v[]={qaDino,qaLost,qaCuts,qaHydro,qaFrames,qaMiss};
   for(int i=0;i<6;i++){text(names[i],45,42+i*16,U_FCYAN,0);text(num(v[i],1),190,42+i*16,U_FWHITE,2);}
 }

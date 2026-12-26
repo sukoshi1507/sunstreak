@@ -1,0 +1,6 @@
+[sec 0: 71.5s left 81 crash 0 state 2 slow 0] [sec 1: 69.8s left 83 crash 0 state 2 slow 0] [sec 2: 60.2s left 102 crash 0 state 2 slow 0] [sec 3: 69.6s left 107 crash 0 state 2 slow 0] [sec 4: 56.3s left 128 crash 0 state 2 slow 0] [sec 5: 71.3s left 62 crash 0 state 9 slow 0]
+g_state=9 state 12 after 405 frames
+g_state=12 [sec 9: 63.9s left 154 crash 0 state 2 slow 0] [sec 10: 72.5s left 161 crash 0 state 2 slow 0] [sec 11: 131.0s left 35 crash 0 state 9 slow 0]
+g_state=9 [sec 15: 59.1s left 111 crash 0 state 2 slow 0] [sec 16: 66.7s left 115 crash 0 state 2 slow 0] [sec 17: 65.2s left 50 crash 0 state 9 slow 0]
+g_state=9 [sec 21: 57.9s left 126 crash 0 state 2 slow 0] [sec 22: 65.2s left 129 crash 0 state 2 slow 0] [sec 23: 76.5s left 53 crash 0 state 13 slow 0]
+g_state=13 tour+28=3 tour+32=15 g_score=5703071 frames 2768 slow 0 worst 1 vblank-end line 212 objs 127 tiles 512

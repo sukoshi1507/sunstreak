@@ -1,10 +1,18 @@
 # SUNSTREAK, notes de reprise (26/12/2026)
 
+## SUNSTREAK 1.0 · préparation de la publication 1.0.1
+
+[Passation pour le partenaire](PASSATION-1.0.md). La version de référence reste la 0.5.1 testée. GitHub héberge déjà une ancienne publication v1.0.0.
+
+## Performances 0.5.1
+
+[Résultats MiSTer et notes de reprise](PERF-0.5.1.md) · [ROM GBA](gba/sunstreak.gba). Sur Dino Volcano, zéro trame manquée sur 3 600 dans le diagnostic matériel.
+
 ## État · 0.5.0
 
 **Mega Drive — en attente.** [Fiche de reprise et protocole MiSTer](MEGADRIVE.md). Premier jalon prévu, un prototype jouable d’Azure Coast à tester sur le cœur Mega Drive. Aucun développement lancé.
 
-**GBA 0.5.0.** [ROM](gba/sunstreak.gba) · [Guide, essais et sauvegardes](GBA-0.5.0.md). Depuis Start Game, une fois Bas puis A pour Grand Tour. Les flèches changent l’aperçu. La position au portique détermine le parcours.
+**GBA 0.5.0.** [ROM archivée](gba/backups/050/sunstreak.gba) · [Guide, essais et sauvegardes](GBA-0.5.0.md). Depuis Start Game, une fois Bas puis A pour Grand Tour. Les flèches changent l’aperçu. La position au portique détermine le parcours.
 
 [Jouer dans le navigateur](index.html) · [Grand Tour et code annoté](GRAND-TOUR.md) · [Guide illustré](guide-sunstreak.html) · [Storyboard de la cassette](INTRO-SUNSTREAK.md)
 

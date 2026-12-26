@@ -12,6 +12,18 @@ static color_t fb[240 * 160]; static unsigned sym(const char *map, const char *n
 int main(int c, char **v) { // args: rom symfile cmd...
   mLogSetDefaultLogger(&L); struct mCore *k = GBACoreCreate(); k->init(k); mCoreInitConfig(k, 0); k->setVideoBuffer(k, fb, 240); k->setAudioBufferSize(k, 1024); if (!mCoreLoadFile(k, v[1])) return puts("load failed"), 1; k->reset(k); const char *S = v[2]; int maxl = 0, slow = 0, tot = 0, mxvb = 0, mo = 0, mt = 0;
   for (int i = 3; i < c; i++) { char *a = v[i]; if (!strncmp(a, "run:", 4)) { int n = atoi(a + 4), keys = 0; char *p = strchr(a + 4, ':'); if (p) keys = atoi(p + 1); k->setKeys(k, keys); for (int f = 0; f < n; f++) { k->runFrame(k); int l = k->busRead32(k, sym(S, "g_load")); if (l > 1) slow++; if (l > maxl) maxl = l; tot++; int o = k->busRead32(k, sym(S, "g_objs")); if (o > mo) mo = o; o = k->busRead32(k, sym(S, "g_tiles")); if (o > mt) mt = o; } k->setKeys(k, 0); }
+    else if (!strncmp(a,"flips:",6)) {
+      int n=atoi(a+6), done=0, retraces=0;
+      unsigned addr=sym(S,"front"), prev=k->busRead32(k,addr);
+      while(done<n && retraces<2*n){
+        k->runFrame(k); retraces++;
+        unsigned cur=k->busRead32(k,addr);
+        if(cur!=prev)done++;
+        prev=cur;
+      }
+      printf("flips %d repeats %d\n",done,retraces-done);
+      if(done!=n)return 2;
+    }
     else if (!strncmp(a,"read:",5)||!strncmp(a,"poke:",5)) {
       char name[64]; int off=0,value=0;
       int count=sscanf(a+5,"%63[^:]:%d:%d",name,&off,&value);

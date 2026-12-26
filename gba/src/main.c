@@ -33,15 +33,31 @@ static int vq = -1, vqT; static void voice(int i, int wait) { if (wait) { vq = i
 static void engine(int on) { Chan *c = &chan[1]; if (!on) { c->d = 0; return; } c->n = 2048; c->loop = 1; c->vol = P.gas ? 17 : 11; c->step = 1700 + (P.rpm * 5 >> 2) + (P.v >> 9); if (!c->d) { c->pos = 0; c->d = engineWav; } if (P.off) c->step += (rnd() & 511); }
 // ---------------------------------------------------------------- sprites: frames are streamed to video memory as they are used
 static int nobj, ntile, npal; static u16 palKey[16]; static struct { u16 f, t; } used_[64]; static int nused;
-static void sprBegin(void) { nobj = ntile = npal = nused = 0; }
+// The OAM stream reuses glyphs and particle frames many times per picture.
+// A bucket points to an exact-match chain, never to a tile from a prior frame.
+// One-based links leave zero as the empty bucket. No change to DMA ordering.
+static union { u32 word[32]; u8 head[128]; } lookup;
+static u8 links[64];
+static u8 recentBank[256] EWRAM;
+static void sprBegin(void) {
+  nobj = ntile = npal = nused = 0;
+  for (int i=0;i<32;i++) lookup.word[i]=0;
+}
 static void sprEnd(void) { for (int i = nobj; i < 128; i++) oamBuf[i * 4] = 0x200; g_objs = nobj; g_tiles = ntile; }
-static int IWRAM_CODE palBank(int p) { for (int i = 0; i < npal; i++) if (palKey[i] == p) return i; if (npal >= 16) return -1; palKey[npal] = p; u32 *d = (u32 *)(objPal + npal * 16); const u32 *s = (const u32 *)(sprPals + p * 16); for (int i = 0; i < 8; i++) d[i] = s[i]; return npal++; }
+static int IWRAM_CODE palBank(int p) { int old=recentBank[p&255];
+  if(old<npal && palKey[old]==p)return old;
+  for (int i=0;i<npal;i++) if (palKey[i]==p) return i;
+   if (npal >= 16) return -1; recentBank[p&255]=npal;palKey[npal] = p; u32 *d = (u32 *)(objPal + npal * 16); const u32 *s = (const u32 *)(sprPals + p * 16); for (int i = 0; i < 8; i++) d[i] = s[i]; return npal++; }
 static int IWRAM_CODE emit(int f, int x, int y, int bank, int flip, int prio, int mode) {
-  const Frame *F = &sprFrames[f]; if (!F->nt || y > 235 || y < -130 || x < -200 || x > 440) return 0; int t = -1; for (int i = 0; i < nused; i++) if (used_[i].f == f) { t = used_[i].t; break; }
-  if (t < 0) { if (ntile + F->nt > 512 || njobs >= 60 || nobj + F->np > 128) return 0; t = ntile; ntile += F->nt; jobs[njobs].s = sprTiles + F->tile * 8; jobs[njobs].d = (void *)(VRAM + 0x10000 + (((front ^ 1) * 512 + t) << 5)); jobs[njobs++].n = F->nt * 8; if (nused < 64) { used_[nused].f = f; used_[nused++].t = t; } } else if (nobj + F->np > 128) return 0;
+  const Frame *F = &sprFrames[f]; if (!F->nt || y > 235 || y < -130 || x < -200 || x > 440) return 0; int t = -1; unsigned bucket=(f^(f>>7))&127;
+  for(int j=lookup.head[bucket];j;j=links[j-1]){
+    if(used_[j-1].f==f){t=used_[j-1].t;break;}
+  }
+  if (t < 0) { if (ntile + F->nt > 512 || njobs >= 60 || nobj + F->np > 128) return 0; t = ntile; ntile += F->nt; jobs[njobs].s = sprTiles + F->tile * 8; jobs[njobs].d = (void *)(VRAM + 0x10000 + (((front ^ 1) * 512 + t) << 5)); jobs[njobs++].n = F->nt * 8; if (nused < 64) { links[nused]=lookup.head[bucket];lookup.head[bucket]=nused+1;
+    used_[nused].f=f;used_[nused++].t=t; } } else if (nobj + F->np > 128) return 0;
   const Piece *p = &sprPieces[F->piece]; int base = (front ^ 1) * 512 + t; for (int i = 0; i < F->np; i++, p++) { int w = (p->a >> 4 & 15) * 8, h = (p->a & 15) * 8, X = flip ? x - p->x - w : x + p->x, Y = y + p->y; if (X <= -w || X >= 240 || Y <= -h || Y >= 160) continue; u16 *o = oamBuf + nobj++ * 4; o[0] = (Y & 255) | (p->a & 0xC000) | mode << 10; o[1] = (X & 511) | (flip ? 0x1000 : 0) | (p->a & 0x3000) << 2; o[2] = (base + p->t) | prio << 10 | bank << 12; } return 1;
 }
-static int put(int s, int f, int x, int y, int flip, int prio) { int b = palBank(sprs[s].pal); return b < 0 ? 0 : emit(sprs[s].first + f, x, y, b, flip, prio, 0); }
+static int IWRAM_CODE put(int s, int f, int x, int y, int flip, int prio) { int b = palBank(sprs[s].pal); return b < 0 ? 0 : emit(sprs[s].first + f, x, y, b, flip, prio, 0); }
 static void putShadow(int x, int y, int w) { static const u8 W[7] = { 6, 10, 16, 24, 34, 46, 66 }; int k = 0; while (k < 6 && W[k + 1] <= w) k++; int b = palBank(sprs[U_SHADOW].pal); if (b >= 0) emit(sprs[U_SHADOW].first + k, x, y, b, 0, 1, 1); }
 static inline __attribute__((always_inline, target("arm"))) int frameFor(const Spr *S, int w) { int lo = 0, hi = S->n - 1; const Frame *F = sprFrames + S->first; while (lo < hi) { int m = (lo + hi + 1) >> 1; if (F[m].w <= w) lo = m; else hi = m - 1; } return lo; }
 static int IWRAM_CODE world(int s, int pal, int X, int Y, int sc, int flip, int prio) { const Spr *S = &sprs[s]; int w = (S->wm * (sc >> 4)) >> 16; if (w < 2) return 0; int b = palBank(pal); if (b < 0) { return 0; } return emit(S->first + frameFor(S, w), X, Y, b, flip, prio, 0); }

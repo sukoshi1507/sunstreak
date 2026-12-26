@@ -1,0 +1,86 @@
+              total        used        free      shared  buff/cache   available
+Mem:            491         181          70           3         239         295
+Swap:             0           0           0
+SDL mraudio: /dev/MrAudio, a period of 512 frames whenever fewer than 1536 are queued (32 ms)
+stage 1
+  [2 step(s): game 32.5 (cpu 31.7), picture 3.7]  [1 step(s): game 13.1 (cpu 12.1), picture 3.8]  [1 step(s): game 11.9 (cpu 11.5), picture 6.0]  [1 step(s): game 11.3 (cpu 11.3), picture 5.6]  [1 step(s): game 12.7 (cpu 11.3), picture 6.2]
+58.9 fps, 13.45 ms per picture, worst 36.13, late 5, upload 3.39 ms (117), rendered 57.94/s p95 16.3 ms
+
+60.0 fps, 11.79 ms per picture, worst 14.13, late 0, upload 3.29 ms (120), rendered 60.00/s p95 13.1 ms
+
+60.0 fps, 11.78 ms per picture, worst 16.50, late 0, upload 3.29 ms (120), rendered 60.00/s p95 13.2 ms
+  [1 step(s): game 17.4 (cpu 17.2), picture 3.3]  [1 step(s): game 13.2 (cpu 12.8), picture 3.5]DRIVE 1 360 5999.95 60.00 race 1
+stage 2
+  [1 step(s): game 16.9 (cpu 16.5), picture 3.3]
+60.0 fps, 13.31 ms per picture, worst 20.71, late 3, upload 3.27 ms (120), rendered 60.00/s p95 16.3 ms
+  [1 step(s): game 7.5 (cpu 7.2), picture 9.9]  [1 step(s): game 12.7 (cpu 8.0), picture 5.8]  [1 step(s): game 11.9 (cpu 8.7), picture 6.7]  [1 step(s): game 10.7 (cpu 7.2), picture 6.5]  [1 step(s): game 11.5 (cpu 8.1), picture 6.4]  [1 step(s): game 10.9 (cpu 7.4), picture 7.1]  [1 step(s): game 10.6 (cpu 7.3), picture 6.8]
+60.0 fps, 12.95 ms per picture, worst 20.38, late 12, upload 3.87 ms (120), rendered 60.00/s p95 17.9 ms
+  [1 step(s): game 10.2 (cpu 6.5), picture 6.8]  [1 step(s): game 14.1 (cpu 7.7), picture 3.3]  [1 step(s): game 10.8 (cpu 6.9), picture 7.3]  [1 step(s): game 10.4 (cpu 7.0), picture 7.2]  [1 step(s): game 13.9 (cpu 7.2), picture 3.3]  [1 step(s): game 10.5 (cpu 7.1), picture 7.7]
+60.0 fps, 13.55 ms per picture, worst 18.26, late 6, upload 4.13 ms (120), rendered 60.00/s p95 16.4 ms
+  [1 step(s): game 10.2 (cpu 6.4), picture 6.7]  [1 step(s): game 10.5 (cpu 6.9), picture 7.1]  [1 step(s): game 10.8 (cpu 7.1), picture 6.6]  [1 step(s): game 10.3 (cpu 7.2), picture 6.5]  [1 step(s): game 11.0 (cpu 7.6), picture 6.5]  [1 step(s): game 10.8 (cpu 7.6), picture 6.6]  [1 step(s): game 11.0 (cpu 7.7), picture 6.9]
+60.0 fps, 13.18 ms per picture, worst 17.90, late 11, upload 4.01 ms (120), rendered 60.00/s p95 16.8 ms
+  [1 step(s): game 12.6 (cpu 9.2), picture 6.6]  [1 step(s): game 15.2 (cpu 9.2), picture 3.9]  [1 step(s): game 11.1 (cpu 9.9), picture 6.5]  [1 step(s): game 13.6 (cpu 9.5), picture 3.6]  [1 step(s): game 13.6 (cpu 10.1), picture 3.3]  [1 step(s): game 20.4 (cpu 16.0), picture 8.2]  [2 step(s): game 15.1 (cpu 11.3), picture 4.0]
+59.0 fps, 12.61 ms per picture, worst 28.60, late 13, upload 3.38 ms (118), rendered 59.00/s p95 18.8 ms
+DRIVE 2 359 6017.00 59.66 race 2
+stage 3
+  [1 step(s): game 17.1 (cpu 16.9), picture 3.2]  [1 step(s): game 15.1 (cpu 14.7), picture 3.3]  [1 step(s): game 11.5 (cpu 10.5), picture 6.6]
+60.0 fps, 11.88 ms per picture, worst 20.28, late 3, upload 3.27 ms (120), rendered 60.00/s p95 13.2 ms
+
+60.0 fps, 11.52 ms per picture, worst 15.95, late 0, upload 3.25 ms (120), rendered 60.00/s p95 13.3 ms
+  [1 step(s): game 12.8 (cpu 8.9), picture 6.1]  [1 step(s): game 12.1 (cpu 8.2), picture 7.2]  [1 step(s): game 11.9 (cpu 7.5), picture 7.5]  [1 step(s): game 16.3 (cpu 7.9), picture 3.5]  [1 step(s): game 9.5 (cpu 8.7), picture 7.5]  [1 step(s): game 12.8 (cpu 8.3), picture 4.0]  [1 step(s): game 13.1 (cpu 8.6), picture 5.3]
+60.0 fps, 12.14 ms per picture, worst 20.72, late 14, upload 3.61 ms (120), rendered 59.97/s p95 19.2 ms
+  [1 step(s): game 14.4 (cpu 14.2), picture 3.5]DRIVE 3 360 5999.92 60.00 race 3
+stage 4
+  [1 step(s): game 17.4 (cpu 17.2), picture 3.5]
+60.0 fps, 11.76 ms per picture, worst 20.97, late 2, upload 3.25 ms (121), rendered 60.05/s p95 13.9 ms
+  [1 step(s): game 18.6 (cpu 18.0), picture 3.3]  [1 step(s): game 16.2 (cpu 15.9), picture 3.3]  [1 step(s): game 15.7 (cpu 15.7), picture 3.3]  [1 step(s): game 16.3 (cpu 16.0), picture 3.6]  [1 step(s): game 16.4 (cpu 16.1), picture 3.5]  [1 step(s): game 16.4 (cpu 16.2), picture 3.3]  [1 step(s): game 17.1 (cpu 16.7), picture 3.3]
+59.0 fps, 13.81 ms per picture, worst 22.03, late 11, upload 3.27 ms (118), rendered 59.00/s p95 19.7 ms
+
+60.0 fps, 12.18 ms per picture, worst 16.31, late 0, upload 3.29 ms (120), rendered 60.00/s p95 13.1 ms
+  [1 step(s): game 16.5 (cpu 9.2), picture 3.4]  [1 step(s): game 12.0 (cpu 10.7), picture 4.7]  [1 step(s): game 16.7 (cpu 16.5), picture 3.7]  [1 step(s): game 15.8 (cpu 15.6), picture 3.2]  [1 step(s): game 15.4 (cpu 15.4), picture 3.6]  [1 step(s): game 16.1 (cpu 15.4), picture 4.0]  [1 step(s): game 15.9 (cpu 15.7), picture 3.3]
+58.5 fps, 13.62 ms per picture, worst 20.42, late 24, upload 3.26 ms (117), rendered 58.50/s p95 19.8 ms
+  [1 step(s): game 11.7 (cpu 10.6), picture 5.3]  [1 step(s): game 13.2 (cpu 12.8), picture 3.4]  [1 step(s): game 15.2 (cpu 15.0), picture 4.3]  [1 step(s): game 13.1 (cpu 12.9), picture 3.8]  [1 step(s): game 13.0 (cpu 12.6), picture 3.7]  [1 step(s): game 13.5 (cpu 13.4), picture 3.5]
+60.0 fps, 13.45 ms per picture, worst 19.44, late 6, upload 3.32 ms (120), rendered 60.00/s p95 16.4 ms
+DRIVE 4 358 6016.66 59.50 race 4
+stage 5
+  [1 step(s): game 19.0 (cpu 18.8), picture 3.5]  [1 step(s): game 10.4 (cpu 9.5), picture 6.4]
+60.0 fps, 11.95 ms per picture, worst 22.49, late 2, upload 3.27 ms (120), rendered 60.00/s p95 13.5 ms
+  [1 step(s): game 10.6 (cpu 9.6), picture 6.5]pinedra: the USB interrupt to core 1 (core 0 idle 0 %, core 1's threads 60 %)
+
+60.0 fps, 11.73 ms per picture, worst 17.05, late 1, upload 3.15 ms (120), rendered 60.00/s p95 13.6 ms
+  [1 step(s): game 15.7 (cpu 7.4), picture 3.0]
+60.0 fps, 12.79 ms per picture, worst 18.72, late 1, upload 3.59 ms (120), rendered 59.97/s p95 15.6 ms
+  [1 step(s): game 12.0 (cpu 9.1), picture 5.9]  [1 step(s): game 15.6 (cpu 9.8), picture 3.1]  [1 step(s): game 15.9 (cpu 10.2), picture 3.4]  [1 step(s): game 10.8 (cpu 10.1), picture 5.9]  [1 step(s): game 17.2 (cpu 13.9), picture 3.6]  [1 step(s): game 14.6 (cpu 11.4), picture 3.1]  [1 step(s): game 17.7 (cpu 10.8), picture 3.0]pinedra: the USB interrupt to core 0 (core 0 idle 33 %, core 1's threads 62 %)
+DRIVE 5 359 5998.69 59.85 race 5
+stage 6
+
+59.5 fps, 12.55 ms per picture, worst 22.05, late 9, upload 3.10 ms (120), rendered 59.52/s p95 17.9 ms
+  [1 step(s): game 16.9 (cpu 16.8), picture 3.3]  [1 step(s): game 15.7 (cpu 15.7), picture 3.3]  [1 step(s): game 16.9 (cpu 15.3), picture 3.8]  [1 step(s): game 17.1 (cpu 15.7), picture 3.5]  [1 step(s): game 16.0 (cpu 15.8), picture 3.8]  [2 step(s): game 16.5 (cpu 16.3), picture 3.4]  [1 step(s): game 15.6 (cpu 15.6), picture 3.4]
+58.4 fps, 12.99 ms per picture, worst 24.35, late 13, upload 3.22 ms (117), rendered 58.41/s p95 20.1 ms
+
+60.1 fps, 11.97 ms per picture, worst 16.45, late 0, upload 3.27 ms (121), rendered 60.11/s p95 12.8 ms
+
+60.0 fps, 11.66 ms per picture, worst 15.76, late 0, upload 3.24 ms (120), rendered 60.00/s p95 12.7 ms
+  [1 step(s): game 16.5 (cpu 16.3), picture 3.4]  [1 step(s): game 12.7 (cpu 10.2), picture 5.0]DRIVE 6 360 5996.56 60.03 race 6
+stage 7
+  [1 step(s): game 16.7 (cpu 16.5), picture 3.1]
+59.9 fps, 13.25 ms per picture, worst 19.85, late 3, upload 3.26 ms (120), rendered 59.88/s p95 15.6 ms
+
+60.1 fps, 11.45 ms per picture, worst 15.77, late 0, upload 3.27 ms (121), rendered 60.11/s p95 12.6 ms
+
+60.0 fps, 11.14 ms per picture, worst 14.73, late 0, upload 3.31 ms (120), rendered 60.00/s p95 12.5 ms
+
+60.0 fps, 11.52 ms per picture, worst 15.33, late 0, upload 3.26 ms (120), rendered 60.00/s p95 12.9 ms
+  [1 step(s): game 16.0 (cpu 15.8), picture 3.4]  [1 step(s): game 13.9 (cpu 13.7), picture 3.6]  [1 step(s): game 16.5 (cpu 15.0), picture 3.5]  [1 step(s): game 10.7 (cpu 9.9), picture 6.6]DRIVE 7 360 6000.30 60.00 race 7
+stage 8
+  [1 step(s): game 20.6 (cpu 20.1), picture 3.7]
+59.8 fps, 13.31 ms per picture, worst 24.29, late 5, upload 3.25 ms (120), rendered 59.82/s p95 15.7 ms
+  [1 step(s): game 10.3 (cpu 9.4), picture 6.9]
+60.2 fps, 12.62 ms per picture, worst 17.24, late 1, upload 3.33 ms (121), rendered 60.17/s p95 13.8 ms
+  [1 step(s): game 11.9 (cpu 11.0), picture 4.9]  [1 step(s): game 13.4 (cpu 9.3), picture 3.6]
+60.0 fps, 12.81 ms per picture, worst 17.03, late 2, upload 3.34 ms (120), rendered 60.00/s p95 14.1 ms
+  [1 step(s): game 12.5 (cpu 12.0), picture 4.3]  [1 step(s): game 10.8 (cpu 9.9), picture 6.0]  [1 step(s): game 13.1 (cpu 10.4), picture 4.0]
+60.0 fps, 13.16 ms per picture, worst 17.13, late 3, upload 3.34 ms (120), rendered 60.00/s p95 15.0 ms
+  [1 step(s): game 15.5 (cpu 15.1), picture 3.7]  [1 step(s): game 16.5 (cpu 16.4), picture 3.5]  [1 step(s): game 14.4 (cpu 14.3), picture 3.3]  [1 step(s): game 15.4 (cpu 13.3), picture 3.3]  [1 step(s): game 14.6 (cpu 14.6), picture 3.3]  [1 step(s): game 13.1 (cpu 12.8), picture 5.0]  [1 step(s): game 12.6 (cpu 11.3), picture 5.0]pinedra: the USB interrupt to core 1 (core 0 idle 4 %, core 1's threads 61 %)
+DRIVE 8 360 6014.08 59.86 race 8
+END_BENCH
