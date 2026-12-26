@@ -41,10 +41,31 @@ const SONGS = {
       B: { ch: 'Am9 D13 Gmaj7 Cmaj9 F#m7b5 B7 Em9 E7', tr: [...base, hits, ['pad', 'pad', 0, { v: .7, send: .3 }], ['steel', 'mel', 'r:2 c5:2 e5:2 g5:2 a5:6 g5:2 | f#5:3 e5:3 d5:2 r:2 a5:2 f#5:2 e5:2 | d5:6 b4:2 d5:2 g5:6 | ~b5:6 a5:2 g5:2 e5:6 | r:2 c5:2 e5:2 a5:2 c6:6 b5:2 | a5:3 f#5:3 d#5:2 r:2 b5:2 a5:2 f#5:2 | ~g5:4 f#5:2 e5:10 | r:4 e5:2 g#5:2 b5:2 d6:2 e6:4', { v: .8, send: .35 }]], dr: lastBar(cr(LAT), 8, FILL) },
       C: { ch: 'Fmaj9 G6 Em7 Am9 Fmaj9 G6 D6 B7', tr: [base[0], base[1], hits, ['ep', 'mel', 'a5:1 c6:1 a5:1 g5:1 e5:2 c5:2 r:1 a4:1 c5:1 e5:1 g5:2 e5:2 | b5:1 d6:1 b5:1 a5:1 g5:2 d5:2 r:1 b4:1 d5:1 g5:1 a5:2 b5:2 | g5:3 e5:1 d5:2 b4:2 r:2 d5:1 e5:1 g5:2 b5:2 | c6:2 b5:1 a5:1 g5:2 e5:2 a5:4 r:4 | c6:1 a5:1 f5:1 a5:1 c6:2 e6:2 r:2 d6:1 c6:1 a5:2 g5:2 | b5:3 g5:3 d6:4 b5:2 g5:4 | a5:3 a5:3 b5:2 a5:4 f#5:4 | b5:2 a5:2 f#5:2 d#5:2 b4:4 r:4', { v: 1.05, send: .35 }]], dr: lastBar(cr({ ...LAT, i: '..x..x....x..x..' }), 8, FILL) },
       D: { ch: 'Em9 A13 Em9 A13', tr: [['slap', 'bass', '1--1..8.5--.8.7.|1.x8.x1.5-8.7-a.', { v: 1, send: .03 }], base[1]], dr: lastBar({ ...LAT, C: 'x.xxx.x.x.xxx.x.|..xx.xx.x.xx.xxx', L: '..x..x....x..x..', i: '..x...x.xx..x.xx' }, 4, FILL) } }; })() },
-  s1: { name: 'MESA RUNNER', bpm: 128, swing: .08, order: 'I |: A A B C A B', parts: (() => {
+  s1: { name: 'MESA RUNNER', bpm: 128, swing: .08, order: 'I |: A R B D C E A2 B F R2 Z', parts: (() => {
     const c = 'Em7 A7 Em7 A7 C6 D6 Em7 B7', d = { k: 'X..x..x.X.x...x.|X..x..x.X.xx....', s: '....X..o....X.o.', h: 'x.x.x.x.x.x.x.x.', b: 'x...x...x...x...', e: 'x.oxx.oxx.oxx.ox' }, bs = '1.x18.1.x.8.7.5.|1.x18.1.x.8.5.a.';
     const base = [['slap', 'bass', bs, { v: 1, send: .03 }], ['power', 'comp', 'x-.x..x-....x.x.|x-.x..x-..x-x-..', { v: .62, pan: -.4, mid: 55, send: .12 }], ['organ', 'comp', '....x-....x-..x-', { v: .75, pan: .4, mid: 64, send: .2 }]];
+    const ride = ['slap', 'bass', '1---..5.8--.7.5.|1--.5.8.1--.3.5.', { v: 1, send: .03 }];
+    const keys = ['ep', 'comp', '..x---..x--...x-|x---..x-...x--..', { v: .55, pan: .3, send: .3 }];
+    const organ = notes => ['organ', 'mel', notes, { v: .76, send: .32 }];
+    const guitar = notes => ['guitar', 'mel', notes, { v: .6, send: .28 }];
+    const half = { k: 'X.....x...x.....|X..x........x...', s: '........X......o', h: 'x.x.x.xxx.x.x.x.' };
+    const reply = 'Am7 D7 Gmaj7 Cmaj7 Am7 Em7 F#m7b5 B7';
+    const calls = 'r:2 e5:2 g5:3 a5:1 c6:4 a5:4 | f#5:6 e5:2 d5:4 r:4 | r:16 | r:16 | c6:3 b5:1 a5:4 e5:4 g5:4 | ~b5:8 g5:4 r:4 | r:16 | r:16';
+    const answers = 'r:16 | r:16 | b4:3 d5:3 g5:2 a5:4 b5:4 | ~g5:6 e5:2 d5:4 e5:4 | r:16 | r:16 | a4:2 c5:2 e5:4 a5:3 g5:1 e5:4 | d#5:6 f#5:2 b4:4 r:4';
     return { I: { ch: 'Em7 A7 Em7 B7', tr: [base[1], ['slap', 'bass', bs, { v: 1, send: .03 }]], dr: lastBar({ k: 'X...X...X...X...', b: 'x...x...x...x...', h: 'x.x.x.x.x.x.x.x.' }, 4, FILL) }, A: { ch: c, tr: [...base, ['guitar', 'mel', 'e5:3 g5:3 a5:2 b5:6 a5:2 | g5:3 e5:3 c#5:2 e5:8 | r:2 b4:2 d5:2 e5:2 g5:4 e5:2 d5:2 | ~e5:6 c#5:2 a4:4 b4:2 d5:2 | e5:3 g5:3 c6:6 b5:2 a5:2 | b5:3 a5:3 f#5:6 d5:2 f#5:2 | ~g5:4 f#5:2 e5:2 b4:4 d5:4 | f#5:4 d#5:4 f#5:4 b5:4', { v: .6, send: .28 }]], dr: lastBar(cr(d), 8, FILL) },
+      R: { ch: reply, tr: [ride, keys, organ(calls), guitar(answers)], dr: { ...d, b: '................', e: '..x...x...x...x.' } },
+      D: { ch: 'Cmaj7 G/B Am7 Em7 Cmaj7 D6 B7sus B7', tr: [ride, keys, ['pad', 'pad', 0, { v: .9, send: .3 }],
+        organ('e5:10 g5:2 b5:4 | a5:4 g5:8 r:4 | c5:6 e5:2 g5:6 a5:2 | ~b5:12 r:4 | g5:4 e5:4 c5:6 d5:2 | f#5:6 a5:6 b5:4 | e5:12 f#5:4 | d#5:8 r:8')], dr: lastBar(half, 8, FILL) },
+      E: { ch: 'Em7 G6 A7 C6 Em7 G6 A7 B7', tr: [base[0], base[2], ['brass', 'comp', '...x..X-........|........x-.x..X-', { v: .68, mid: 65 }],
+        ['ep', 'arp', '........0.21.32.|0.12.32.........', { mid: 69, v: .52, send: .3 }]], dr: { ...d, h: 'x.xxx.x.x.xxx.x.', e: '................' } },
+      A2: { ch: c, tr: [ride, base[1], keys,
+        guitar('e5:3 g5:3 a5:2 ~b5:4 d6:4 | c#6:6 b5:2 a5:4 e5:4 | g5:2 e5:2 d5:4 b4:6 d5:2 | e5:4 a5:4 ~c#6:6 r:2 | g5:2 a5:2 c6:4 e6:4 d6:4 | b5:6 a5:2 f#5:4 d5:4 | e5:2 g5:2 b5:4 d6:6 b5:2 | a5:3 f#5:3 d#5:2 b4:4 r:4')], dr: cr(d) },
+      F: { ch: 'Am9 Cmaj7 Em9 D6 Am9 Cmaj7 B7sus B7', tr: [ride, ['pad', 'pad', 0, { v: .9, send: .3 }],
+        ['ep', 'arp', '0..2..4.3..1..2.|0.1.3...2.1.0...', { mid: 67, len: 3, v: .65, send: .4 }],
+        guitar('r:8 e5:4 g5:4 | ~b5:12 r:4 | r:6 g5:2 f#5:4 e5:4 | d5:10 r:6 | r:4 a4:4 c5:4 e5:4 | g5:6 b5:2 c6:6 b5:2 | a5:8 e5:8 | ~f#5:12 r:4')], dr: half },
+      R2: { ch: reply, tr: [base[0], base[1], guitar(calls), organ(answers)], dr: cr({ ...d, o: '..x.......x.....' }) },
+      Z: { ch: 'C6 D6 Em7 G6 C6 Am7 B7sus B7', tr: [ride, base[1], base[2],
+        ['brass', 'mel', 'g5:4 e5:2 g5:2 a5:6 r:2 | f#5:4 d5:2 f#5:2 b5:6 r:2 | ~b5:8 g5:4 e5:4 | d5:6 g5:2 b5:8 | c6:4 b5:4 a5:4 g5:4 | e5:3 g5:3 a5:2 c6:8 | b5:6 a5:2 e5:4 f#5:4 | d#5:8 r:8', { v: 1, send: .35 }]], dr: lastBar(cr(d), 8, FILL) },
       B: { ch: 'G D/F# Am7 C G D C D', tr: [base[0], base[1], ['pad', 'pad', 0, { v: .9, send: .3 }], ['brass', 'mel', 'b5:6 a5:2 g5:4 d5:4 | a5:6 g5:2 f#5:4 d5:4 | c6:4 b5:2 a5:2 e5:4 g5:4 | g5:8 e5:4 g5:4 | b5:4 d6:4 b5:4 g5:4 | a5:4 d6:4 a5:4 f#5:4 | e6:6 d6:2 c6:4 g5:4 | d6:4 a5:4 f#5:4 a5:4', { v: 1, send: .35, harm: 1 }]], dr: lastBar(cr({ ...d, o: '..x...x...x...x.', h: 'x...x...x...x...' }), 8, FILL) },
       C: { ch: c, tr: [...base, ['guitar', 'mel', 'b5:1 d6:1 b5:1 a5:1 g5:1 a5:1 g5:1 e5:1 d5:1 e5:1 g5:1 a5:1 b5:4 | c#6:2 a5:2 e5:2 g5:2 a5:1 g5:1 e5:1 d5:1 c#5:4 | e6:3 d6:1 b5:2 g5:2 a5:1 b5:1 a5:1 g5:1 e5:4 | g5:2 a5:2 c#6:4 ~e6:8 | e6:1 c6:1 g5:1 c6:1 e6:1 c6:1 g5:1 c6:1 d6:2 c6:2 g5:4 | f#6:1 d6:1 a5:1 d6:1 f#6:1 d6:1 a5:1 d6:1 e6:2 d6:2 a5:4 | g6:4 f#6:2 e6:2 d6:2 b5:2 g5:4 | f#5:2 a5:2 b5:2 d#6:2 ~f#6:8', { v: .6, send: .35 }]], dr: lastBar(cr(d), 8, FILL) } }; })() },
   s2: { name: 'PETAL OVERDRIVE', bpm: 122, swing: .1, order: 'I |: A A2 B C A2 B', parts: (() => {

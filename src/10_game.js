@@ -1,6 +1,63 @@
 // ---------------------------------------------------------------- game rules
 const VMAX = 80, KMH = 293 / VMAX, DT = 1 / 60;
-const store = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('sunstreak') || '{}') || {}; } catch (e) { } const def = { reached: 0, crt: 1, hd: 0, mus: 8, sfx: 9, scores: [['ACE', 5000000, 8], ['SHI', 3500000, 6], ['BA!', 2200000, 4], ['DOG', 1200000, 3], ['CAR', 500000, 1]] }; d = { ...def, ...d }; return { d, save() { try { localStorage.setItem('sunstreak', JSON.stringify(d)); } catch (e) { } } }; })();
+// A damaged leaderboard or replay must not disable unrelated records.
+function loadProfile(raw) {
+  const def = { reached: 0, crt: 1, hd: 0, mus: 8, sfx: 9, scores: [
+    ['ACE', 5000000, 8], ['SHI', 3500000, 6], ['BA!', 2200000, 4], ['DOG', 1200000, 3], ['CAR', 500000, 1]
+  ] };
+  let d = {};
+  try { d = JSON.parse(raw); } catch { }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) d = {};
+  d = { ...def, ...d };
+  const valid = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
+  for (const [k, max] of [['reached', NST - 1], ['crt', 1], ['hd', 1], ['mus', 10], ['sfx', 10]]) {
+    if (!valid(d[k], 0, max)) d[k] = def[k];
+  }
+  for (const [k, count] of [['sprints', NST], ['arcade', 4]]) {
+    if (d[k] == null) continue;
+    const records = {};
+    if (typeof d[k] === 'object') for (let i = 0; i < count; i++) {
+      if (valid(d[k][i], 1, 2147483647)) records[i] = d[k][i];
+    }
+    d[k] = records;
+  }
+  const scores = Array.isArray(d.scores) ? d.scores.filter(row => Array.isArray(row) &&
+    typeof row[0] === 'string' && row[0].length <= 3 && Number.isFinite(row[1]) &&
+    row[1] >= 0 && valid(row[2], 1, NST + 1)) : [];
+  if (!scores.length) d.scores = def.scores;
+  else {
+    d.scores = scores.sort((a,b) => b[1] - a[1]).slice(0, 5);
+    while (d.scores.length < 5) d.scores.push(['---', 0, 1]);
+  }
+  return d;
+}
+const store = (() => {
+  let raw;
+  try { raw = localStorage.getItem('sunstreak'); } catch { }
+  const d = loadProfile(raw);
+  // Keep the previous on-disk replay until its replacement time has been saved.
+  const pending = new Map();
+  let dirty = false;
+  function flushReplays() {
+    if (dirty) return;
+    for (const [key, value] of pending) {
+      try { localStorage.setItem(key, value); pending.delete(key); } catch { }
+    }
+  }
+  return {
+    d,
+    get warning() { return dirty ? 'PROGRESS NOT SAVED' : pending.size ? 'REPLAY NOT SAVED' : ''; },
+    replay(key) { return pending.get(key) ?? localStorage.getItem(key); },
+    queueReplay(key, value) { pending.set(key, value); flushReplays(); },
+    save() {
+      try { localStorage.setItem('sunstreak', JSON.stringify(d)); dirty = false; }
+      catch { dirty = true; return false; }
+      flushReplays();
+      return true;
+    },
+    retry() { if (dirty) this.save(); else flushReplays(); }
+  };
+})();
 const G = { state: 'title', t: 0, time: 0, score: 0, traffic: [], actors: [], parts: [], msgs: [], combo: 0, stage: 0, section: 0, shake: 0, frame: 0, menu: 0, sel: 0, flash: 0, evI: 0, demo: 1, hor: 84, bumpT: 0, stats: {} };
 const Pl = { pos: START * SEG - 6, x: 0, v: 0, st: 0, gear: 1, rpm: 0, crash: 0, spin: 0, h: 0, vh: 0, vy: 0, brake: 0, gas: 0, off: 0, skid: 0, ph: 0, slope: 0 };
 const In = { l: 0, r: 0, g: 0, b: 0 }; // driving input, -held-
@@ -10,6 +67,7 @@ const push = (v, c) => T.curve[c] * (v / VMAX) * (v / VMAX) * 1.45;
 const STEER = 9.6;
 function msg(s, o = {}) { G.msgs = G.msgs.filter(m => m.slot !== (o.slot || 0)); G.msgs.push({ s, t: 0, d: o.d || 1.6, slot: 0, ...o }); }
 function resetRun(stage, demo) {
+  G.tape = false; G.tapeView = null; G.sprint = null; G.flight = null; G.challenge = null;
   const sec = stage * 3; Object.assign(Pl, { pos: (stage ? secStart(sec) + 3 : START - 4.2) * SEG - CARZ, x: 0, v: 0, st: 0, gear: 1, crash: 0, spin: 0, h: 0, vh: 0, vy: 0, skid: 0, brake: 0 });
   Object.assign(G, { traffic: [], actors: [], parts: [], msgs: [], combo: 0, stage, section: sec, time: TIME[sec] + (stage ? 4 : 0), t: 0, demo, shake: 0, flash: 0, evI: T.ev.findIndex(e => e.seg * SEG > Pl.pos + 40), goalT: 0, passed: 0, hurry: 0, near: 0, tA: 0 }); if (G.evI < 0) G.evI = T.ev.length;
   if (!demo) { G.score = 0; G.stats = { near: 0, crash: 0, top: 0, pass: 0, smash: 0 }; }
@@ -20,6 +78,7 @@ function spawn(d) {
   G.traffic.push({ z, lane, x: lane * S.half * .64, v: (type === 'truck' || type === 'bus' ? 29 : fxr.range(33, 46)) + G.section * .28, type, col: fxr.pick(type === 'ducks' ? ['red', 'blue', 'teal'] : type === 'sub' ? ['yellow', 'orange', 'teal', 'pink'] : ['blue', 'yellow', 'teal', 'white', 'purple', 'orange', 'green', 'pink', 'black']), w: TRAFFIC[type].w / 2, L: TRAFFIC[type].L, wait: fxr.range(1, 5), sw: 0, passed: 0, hit: 0, tx: 0 });
 }
 function updTraffic(dt) {
+  if (G.sprint) return;
   const S = S_(), tr = G.traffic; const want = Math.round(S.traf * (.8 + (G.section % 3) * .15)); if (tr.length < want && fxr() < .06) spawn(fxr.range(370, 440));
   tr.sort((a, b) => a.z - b.z);
   for (let i = tr.length - 1; i >= 0; i--) {
@@ -32,6 +91,7 @@ function updTraffic(dt) {
     const rel = c.z - Pl.pos - CARZ; if (rel < -30 || rel > 560 || c.z > (TOTAL + 5) * SEG && rel < -10) { tr.splice(i, 1); continue; }
     if (!c.passed && rel < -1 && !G.demo && !Pl.crash) { c.passed = 1; G.passed++; G.stats.pass++; const gap = Math.abs(c.x - Pl.x) - c.w - 1; if (gap < .55 && Pl.v > 45) { G.combo = G.nearT > 0 ? Math.min(9, G.combo + 1) : 1; G.nearT = 4; const b = 1000 * G.combo; G.score += b; G.stats.near++; msg(`${['CLOSE!', 'NICE!', 'SLICK!', 'WILD!', 'INSANE!'][Math.min(4, G.combo - 1)]} +${b}`, { slot: 2, d: 1, small: 1 }); audio.sfx('near', G.combo); if (G.combo === 3) audio.voice('nice'); } else G.score += 200; }
     if (!Pl.crash && !Pl.spin && rel < 2.9 && rel > -2.8 && Math.abs(c.x - Pl.x) < c.w + .86 && Pl.h < .9) { // contact
+      if(G.tour?.turbo){turboCancel();slideCancel();}
       if (rel > .4) { const dv = Pl.v - c.v; if (dv > 0) { Pl.v = Math.max(10, c.v * .72); c.v = Math.min(66, c.v + dv * .3); Pl.x += Math.sign(Pl.x - c.x || 1) * .4; c.hit = .4; c.tx = Math.sign(c.x - Pl.x || 1) * 2.2; G.shake = .4; G.combo = 0; audio.sfx('bump'); sparks(160 + (Pl.x - V.camX) * 42, 172, 14); if (dv > 34) { Pl.spin = 1; audio.sfx('skid'); } } } else { Pl.x += Math.sign(Pl.x - c.x || 1) * .12; Pl.v *= .997; c.hit = .35; c.tx = Math.sign(c.x - Pl.x || 1) * 2.4; c.v = Math.max(18, c.v - 12 * dt); if (G.frame % 5 === 0) { sparks(160 + (Pl.x - V.camX + Math.sign(c.x - Pl.x)) * 42, 176, 4); audio.sfx('scrape'); } }
     }
   }
@@ -42,6 +102,9 @@ function burst(x, y, cols, n, sp = 160) { for (let i = 0; i < n; i++) { const a 
 function smoke(x, y, c, vx = 0) { P_({ x, y, vx: vx + fxr.range(-22, 22), vy: fxr.range(-34, -8), life: fxr.range(.35, .7), c, r: 2, puff: 1 }); }
 function crash() { if (Pl.crash || G.demo) return; Pl.crash = .001; Pl.cv = Pl.v; Pl.cx = Pl.x; G.shake = .8; G.combo = 0; G.stats.crash++; audio.sfx('crash'); sparks(160, 160, 30); G.fly = { dx: fxr.range(-90, -40), ex: fxr.range(40, 90) }; }
 function gateHit(i) { // passing a checkpoint
+  if(G.tour && i%3===0) return;
+  if (G.challenge) return;
+  if (G.sprint) return finishSprint();
   if (G.demo) return; const left = Math.max(0, Math.floor(G.time)); if (i >= SECN) { G.state = 'goal'; G.goalT = 0; G.left = left; audio.voice('goal'); audio.song('end'); G.flash = 1; store.d.reached = Math.max(store.d.reached, NST - 1); store.save(); return; }
   G.section = i; G.time += TIME[i]; G.score += left * 2000 + 20000; G.flash = .5; G.hurry = 0; audio.sfx('check'); audio.voice('check'); audio.voice('extend', .85);
   const st = i / 3 | 0; msg('CHECKPOINT', { d: 2.4, sub: `EXTENDED TIME  +${TIME[i]}` });
@@ -58,11 +121,13 @@ function updCar(dt, ctl) {
   const g = [0, .2, .4, .6, .8, 1.02]; let gear = p.gear; while (gear < 5 && vk > g[gear]) gear++; while (gear > 1 && vk < g[gear - 1] - .05) gear--; if (gear !== p.gear) { if (gear > p.gear) { if (!G.demo) audio.sfx('shift'); p.shift = .12; } p.gear = gear; } p.shift = Math.max(0, (p.shift || 0) - dt);
   const rt = (vk - g[p.gear - 1]) / (g[p.gear] - g[p.gear - 1]); p.rpm = lerp(p.rpm, clamp(.32 + rt * .66, 0, 1) * (p.gas ? 1 : .86) + (p.v < 2 && p.gas ? .3 : 0), .18);
   const off = Math.abs(p.x) > half + .7; p.off = off && p.h <= 0;
-  if (p.gas && !p.shift) p.v += (15 * (1 - Math.pow(vk, 1.25)) + .7 - p.slope * 7) * dt; else if (!p.gas) p.v -= 7.5 * dt; if (p.brake) p.v -= 40 * dt;
-  if (p.off && p.v > 26) p.v -= (30 + (p.v - 26) * .7) * dt; p.v = clamp(p.v, 0, VMAX);
+  if (p.gas && !p.shift) p.v += (15 * (1 - Math.pow(vk, 1.25)) + .7 - p.slope * 7) * dt; else if (!p.gas) p.v -= 7.5 * dt; if (p.brake) p.v -= (G.tour?.slide?.charge ? 19 : 40) * dt;
+  if (p.off && p.v > 26) p.v -= (30 + (p.v - 26) * .7) * dt;
+  p.v = G.tour?.turbo && G.state === 'race' ? turboVelocity(p, dt) : clamp(p.v, 0, VMAX);
+  if(G.tour?.slide && G.state==="race")slideDrive(p,ctl);
   const want = (ctl.r ? 1 : 0) - (ctl.l ? 1 : 0) + (ctl.ax || 0); p.st += clamp(clamp(want, -1, 1) - p.st, -7.5 * dt, 7.5 * dt); if (!want && Math.abs(p.st) < .05) p.st = 0;
-  const f = push(p.v, seg), grip = clamp(p.v / 22, 0, 1); p.x += (p.st * STEER * grip * (p.h > 0 ? .5 : 1) - f) * dt;
-  const w = T.tun[seg] ? { off: TW } : p.x < 0 ? T.wL[seg] : T.wR[seg], lim = w ? half + w.off - 1.05 : half + 11; if (Math.abs(p.x) > lim) { const s = Math.sign(p.x); p.x = s * lim; if (w && p.v > 20) { p.v -= 26 * dt; if (G.frame % 4 === 0) { sparks(160 + s * 42, 180, 5); audio.sfx('scrape'); } G.shake = Math.max(G.shake, .12); } }
+  const f = push(p.v, seg), grip = clamp(p.v / 22, 0, 1); p.x += ((G.tour?.slide?.charge ? .78*p.st+.38*G.tour.slide.dir : p.st) * STEER * grip * (p.h > 0 ? .5 : 1) - f) * dt;
+  const w = T.tun[seg] ? { off: TW } : p.x < 0 ? T.wL[seg] : T.wR[seg], lim = w ? half + w.off - 1.05 : half + 11; if (Math.abs(p.x) > lim) { const s = Math.sign(p.x); p.x = s * lim; if (w && p.v > 20) { if(G.tour?.turbo){turboCancel();slideCancel();} p.v -= 26 * dt; if (G.frame % 4 === 0) { sparks(160 + s * 42, 180, 5); audio.sfx('scrape'); } G.shake = Math.max(G.shake, .12); } }
   p.skid = p.h <= 0 && p.v > 40 && Math.abs(f) > 4.4 && Math.abs(p.st) > .6 ? 1 : p.brake && p.v > 25 ? .7 : 0; if (p.skid && G.frame % 3 === 0) { smoke(118 + (p.x - V.camX) * 42, 194, 0xffd8d8e0, -f * 6); smoke(202 + (p.x - V.camX) * 42, 194, 0xffd8d8e0, -f * 6); } if (p.skid === 1) p.v -= 2.2 * dt;
   if (p.off && p.v > 8 && G.frame % 2 === 0) { const D = S.secs[T.sec[seg] % 3], m = V.pal && V.pal.m[(p.x < 0 ? D.L : D.R)[0][1]]; smoke(118 + fxr.range(0, 84), 194, m ? m[0][6 * MS >> 3] : 0xffa0c0d0, 0); }
   // height: the car leaves the ground when the road drops away faster than gravity
@@ -70,7 +135,7 @@ function updCar(dt, ctl) {
   const z0 = p.pos + CARZ; p.pos += p.v * dt; V.head += T.curve[seg] * p.v * dt * .34; p.ph += p.v * dt * 1.4;
   // roadside collisions and gates
   for (let s = segAt(z0) + 1; s <= segAt(p.pos + CARZ); s++) {
-    if (s === START) audio.sfx('go2'); if (!p.crash) for (const q of T.props[s] || []) { if (q.gone || !q.s.solid || q.s.o.fly) continue; if (Math.abs(q.x - p.x) < q.s.r + .85 && p.h < 1.2) { if (q.s.o.soft) { q.gone = 1; q.s.build(); const c = Array.from(q.s.pint.slice(1, 9)); burst(160 + (q.x - V.camX) * 42, 165, c, 34); p.v *= .86; G.shake = .25; audio.sfx('smash'); if (!G.demo) { G.score += 500; G.stats.smash++; } } else if (p.v > 30) { crash(); break; } else { p.v = Math.min(p.v, 5); p.x -= Math.sign(q.x) * .4; } } }
+    if (s === START) audio.sfx('go2'); if (!p.crash) for (const q of T.props[s] || []) { if (q.gone || !q.s.solid || q.s.o.fly) continue; if (Math.abs(q.x - p.x) < q.s.r + .85 && p.h < 1.2) { if(G.tour)slideCancel(); if (q.s.o.soft) { q.gone = 1; q.s.build(); const c = Array.from(q.s.pint.slice(1, 9)); burst(160 + (q.x - V.camX) * 42, 165, c, 34); p.v *= .86; G.shake = .25; audio.sfx('smash'); if (!G.demo) { G.score += 500; G.stats.smash++; } } else if (p.v > 30) { crash(); break; } else { p.v = Math.min(p.v, 5); p.x -= Math.sign(q.x) * .4; } } }
     if (s > START && (s - START) % SEC_LEN === 0) gateHit((s - START) / SEC_LEN);
   }
   if (!G.demo && G.state === 'race') { G.score += Math.round(p.v * .5); G.stats.top = Math.max(G.stats.top, p.v * KMH); }

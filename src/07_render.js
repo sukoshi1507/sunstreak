@@ -110,7 +110,7 @@ const PR = Array.from({ length: DRAW + 2 }, () => ({ X: 0, Y: 0, s: 0, z: 0 }));
 const bins = Array.from({ length: DRAW + 2 }, () => []);
 function renderWorld(o) { // o: {pos, x, hero(), items:[{z,x,y,draw}]}
   const camZ = V.camZ = o.pos, b = Math.floor(camZ / SEG), fr = camZ / SEG - b, sg = Math.max(0, b), carSeg = Math.min(NSEG - 1, Math.floor((camZ + CARZ) / SEG)), si = T.st[carSeg], S = STAGES[si];
-  const pr = clamp((carSeg - START - si * 3 * SEC_LEN) / (3 * SEC_LEN), 0, 1), pal = V.pal = palFor(si, pr); V.stage = si; V.prog = pr;
+  const pr = clamp((carSeg - START - si * 3 * SEC_LEN) / (3 * SEC_LEN), 0, 1), pal = V.pal = tapePalette(si, pr); V.stage = si; V.prog = pr;
   const hN = T.y[Math.min(NSEG, sg)], camY = V.camY = lerp(hN, T.y[Math.min(NSEG, sg + 1)], fr) + CAMH + (o.lift || 0); V.camX = o.x * .86;
   // stage change: the old sky dissolves into the new one
   const toGate = (si + 1) * 3 * SEC_LEN + START - carSeg; let next = null, d = 0; if (si < NST - 1 && toGate < 80) { next = STAGES[si + 1]; d = 1 - toGate / 80; }

@@ -1,0 +1,8 @@
+st1 [sec 0: 57.6s left 95 crash 0 state 2 slow 0] [sec 1: 58.0s left 109 crash 0 state 2 slow 0] [sec 2: 57.9s left 125 crash 0 state 2 slow 0] 
+st3 [sec 5: 17.8s left 132 crash 0 state 2 slow 0] [sec 6: 61.9s left 147 crash 0 state 2 slow 0] [sec 7: 68.6s left 152 crash 0 state 2 slow 0] [sec 8: 64.5s left 166 crash 0 state 2 slow 0] 
+st2 [sec 2: 16.0s left 133 crash 0 state 2 slow 0] [sec 3: 66.3s left 142 crash 0 state 2 slow 0] [sec 4: 66.9s left 152 crash 0 state 2 slow 0] [sec 5: 65.1s left 161 crash 0 state 2 slow 0] 
+st4 [sec 8: 15.5s left 138 crash 0 state 2 slow 0] [sec 9: 66.1s left 150 crash 0 state 2 slow 0] [sec 10: 68.6s left 161 crash 0 state 2 slow 0] [sec 11: 71.2s left 163 crash 0 state 2 slow 0] 
+st8 [sec 20: 16.9s left 126 crash 0 state 2 slow 0] [sec 21: 63.9s left 130 crash 0 state 2 slow 0] [sec 22: 66.7s left 131 crash 0 state 2 slow 0] [sec 23: 59.2s left 72 crash 0 state 4 slow 0] 
+st6 [sec 14: 20.1s left 124 crash 0 state 2 slow 0] [sec 15: 60.4s left 133 crash 0 state 2 slow 3] [sec 16: 61.9s left 141 crash 0 state 2 slow 0] [sec 17: 62.5s left 145 crash 0 state 2 slow 0] 
+st5 [sec 11: 20.1s left 128 crash 0 state 2 slow 0] [sec 12: 65.9s left 134 crash 0 state 2 slow 0] [sec 13: 64.2s left 143 crash 0 state 2 slow 0] [sec 14: 66.2s left 146 crash 0 state 2 slow 0] 
+st7 [sec 17: 19.8s left 123 crash 0 state 2 slow 0] [sec 18: 64.2s left 125 crash 0 state 2 slow 1] [sec 19: 60.9s left 131 crash 0 state 2 slow 1] [sec 20: 66.7s left 132 crash 0 state 2 slow 1] 

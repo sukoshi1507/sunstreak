@@ -37,6 +37,62 @@ function layout() {
   if (store.d.crt && CRT) { const a = HD ? 16 / 9 : 4 / 3; ch = Math.min(h, Math.floor(w / a)); cw = Math.round(ch * a); }
   else if (HD) { const n = Math.max(1, Math.floor(Math.min(w / W, h / H))); cw = n * W; ch = n * H; } // square pixels, whole multiples
   else { let best = -1, bx = 1, by = 1; for (let x = 1; x * W <= w; x++) for (let y = x; y <= x * 1.5 && y * H <= h; y++) { const s = x * y * Math.exp(-7 * Math.abs(Math.log(y / x / 1.2))); if (s > best) { best = s; bx = x; by = y; } } cw = bx * W; ch = by * H; }
+  // A small phone can be narrower than the HD grid with the CRT disabled.
+  if (cw > w || ch > h) {
+    const fit = Math.min(w / cw, h / ch);
+    cw = Math.max(1, Math.floor(cw * fit)); ch = Math.max(1, Math.floor(ch * fit));
+  }
   if (flat2d) { cv.width = W; cv.height = H; } else { cv.width = cw; cv.height = ch; } Object.assign(cv.style, { width: cw / dpr + 'px', height: ch / dpr + 'px', left: Math.floor((w - cw) / 2) / dpr + 'px', top: Math.floor((h - ch) / 2) / dpr + 'px' });
 }
 function present() { if (CRT) CRT.show(store.d.crt); else flat2d.putImageData(new ImageData(new Uint8ClampedArray(fb.buffer), W, H), 0, 0); }
+
+// Menu hit boxes follow the actual canvas, including letterboxing and device scaling.
+// Gameplay still accepts steering in the side margins on wide phones.
+function screenTouch(e) {
+  e.preventDefault();
+  const box = cv.getBoundingClientRect();
+  const point = t => [(t.clientX - box.left) / box.width, (t.clientY - box.top) / box.height];
+  touch.on = touch.l = touch.r = touch.b = touch.g = 0;
+  const driving = G.state === 'ready' || G.state === 'race' || G.state === 'flight';
+  if (driving) for (const t of e.touches) {
+    const [x, y] = point(t);
+    if (y < 0 || y > 1 || (y < .13 && x > .38 && x < .62)) continue;
+    touch.on = 1;
+    if (x < .3) touch.l = 1;
+    if (x > .7) touch.r = 1;
+    if (G.state === 'flight') {
+      if (y < .4) touch.g = 1;
+      if (y > .65) touch.b = 1;
+    } else if (x >= .3 && x <= .7 && y > .6) touch.b = 1;
+  }
+  if (e.type !== 'touchstart') return;
+  audio.start();
+  const [x, y] = point(e.changedTouches[0]);
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;
+  if (driving) {
+    if (y < .13 && x > .38 && x < .62) press.pause = 1;
+    else if (G.tape && x > .8 && y < .18) press.ok = 1;
+    return;
+  }
+  const row = y * 200;
+  const direction = x < .39 ? 'l' : x > .61 ? 'r' : 'ok';
+  if (G.state === 'title' && !G.page) {
+    if (row < 89 || row > 180) return;
+    G.menu = tourOrder[clamp(Math.floor((row - 89) / 11), 0, 7)];
+    press[direction] = 1;
+  } else if (G.state === 'routeMap') {
+    press[row>=160 ? (x>.55?'esc':'ok') : direction]=1;
+  } else if (G.state === 'interlude') {
+    G.interlude.skip=false;
+    press[G.interlude.done || x < .5 ? 'ok' : 'esc']=1;
+  } else if (G.state === 'pause') {
+    if (row < 104 || row > 146) return;
+    G.menu = clamp(Math.floor((row - 104) / 14), 0, 2);
+    press.ok = 1;
+  } else if (G.state === 'result' || G.state === 'bonusResult') {
+    if (row >= 151) press[x > .5 ? 'esc' : 'ok'] = 1;
+    else press[direction] = 1;
+  } else if (G.state === 'entry') {
+    press[x < .3 ? 'd' : x > .7 ? 'u' : 'ok'] = 1;
+  } else press.ok = 1;
+}

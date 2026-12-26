@@ -10,6 +10,9 @@ const audio = (() => {
       catch (e) { const s = SynthCore(ctx.sampleRate), n = ctx.createScriptProcessor(2048, 0, 2); n.onaudioprocess = e => s.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1)); n.connect(ctx.destination); this.keep = n; post = m => s.msg(m); }
       const pcm = {}; for (const k in VOICE) pcm[k] = decode(VOICE[k]); post({ pcm }); vols(); while (q.length) post(q.shift());
     },
+    tape() { cur = 's0'; send({ tape: cache.s0 || (cache.s0 = compile(SONGS.s0)) }); },
+    cueTape(skip) { if (skip) send({ skip: true }); },
+    holdTape(hold) { send({ hold }); },
     song(k) { const id = typeof k === 'number' ? 's' + k : k; if (id === cur) return; cur = id; send({ song: id ? cache[id] || (cache[id] = compile(SONGS[id])) : null }); }, fade(v) { send({ fade: v }); }, sfx(n, a) { if (!G.demo || G.state === 'title' && /move|sel|coin/.test(n)) send({ sfx: n, arg: a }); }, voice(n, w = 0) { send({ say: n, wait: w }); }, vols,
     engine(on) { if (++engT % 2) return; send({ eng: { on: on ? 1 : 0, rpm: Pl.rpm, v: Pl.v / VMAX, gas: Pl.gas ? 1 : 0, skid: Pl.skid, off: Pl.off ? 1 : 0, tun: V.tunnel ? 1 : 0 } }); }, suspend(b) { if (ctx) b ? ctx.suspend() : ctx.resume(); }, get ctx() { return ctx; }
   };

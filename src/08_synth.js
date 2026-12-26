@@ -52,6 +52,8 @@ function SynthCore(sr) {
   const hit = (k, vel, sfx) => { if (D[k]) DR.push({ b: D[k], i: 0, v: vel * DV[k], pl: Math.cos(((DP[k] || 0) + 1) * .785) * 1.2, pr: Math.sin(((DP[k] || 0) + 1) * .785) * 1.2, sfx, s: k === 's' || k === 'c' || k === 'T' || k === 'U' || k === 'V' ? .22 : .06 }); };
   // ---- one-shot effects: layers of [delay, type(s sine, q square, n noise), f0, f1, dur, vol, fmRatio, fmIndex]
   const SFX = {
+    slide: [[.06, 'n', 850, 3000, .35, .09], [.32, 'n', 1900, 700, .13, .12]],
+    clack: [[0, 'n', 5100, 410, .043, .48], [0, 's', 370, 88, .065, .43], [.048, 'n', 2500, 600, .028, .31]],
     near: [[0, 'n', 900, 5200, .22, .34], [.02, 's', 700, 1500, .14, .3, 2, 1]], shift: [[0, 'n', 700, 200, .05, .25], [0, 's', 120, 60, .07, .35]], bump: [[0, 'n', 1600, 200, .16, .7], [0, 's', 190, 50, .2, .8, 1.4, 2]], land: [[0, 's', 130, 45, .16, .8], [0, 'n', 900, 200, .1, .4]], scrape: [[0, 'n', 5200, 3800, .1, .22], [0, 's', 2300, 1900, .08, .1, 3.7, 3]],
     crash: [[0, 'n', 4200, 150, .9, 1], [0, 's', 240, 40, .6, .9, 1.37, 4], [.05, 's', 1400, 500, .5, .35, 2.77, 5], [.3, 'n', 3000, 600, .5, .5], [.55, 's', 900, 300, .4, .3, 3.3, 5]], check: [[0, 's', 1047, 1047, .13, .4, 2, 1.2], [.09, 's', 1319, 1319, .13, .4, 2, 1.2], [.18, 's', 1568, 1568, .13, .4, 2, 1.2], [.27, 's', 2093, 2093, .6, .45, 2, 1.4]], smash: [[0, 'n', 2600, 400, .25, .7], [.02, 's', 520, 130, .16, .4, 2.3, 3]], squeak: [[0, 's', 900, 1900, .1, .4], [.1, 's', 1700, 900, .13, .4]],
     skid: [[0, 's', 1150, 820, .9, .16, 1.02, 3], [0, 'n', 2400, 1500, .8, .3]], firework: [[0, 'n', 1800, 300, .5, .3], [0, 's', 90, 40, .3, .35], [.12, 'n', 7000, 5000, .5, .1]], boom: [[0, 'n', 700, 60, .9, .8], [0, 's', 90, 28, .7, .9]], roar: [[0, 's', 150, 70, 1.3, .5, .51, 7], [0, 'n', 900, 300, 1.1, .4], [.15, 's', 240, 90, 1, .4, .49, 9]], whale: [[0, 's', 210, 420, 1.1, .3, 1, .5], [1.1, 's', 420, 170, 1.5, .3, 1, .5]], stomp: [[0, 's', 70, 30, .25, .8], [0, 'n', 300, 60, .15, .5]],
@@ -68,8 +70,14 @@ function SynthCore(sr) {
     if (tick >= song.len) { tick -= song.len - song.loop; loops++; for (const t of tr) { t.i = 0; while (t.i < t.ev.length && t.ev[t.i][0] < tick) t.i++; } }
   }
   const mL = new Float32Array(BL), mR = new Float32Array(BL), sB = new Float32Array(BL), fB = new Float32Array(BL), e1 = [0, 0, 0, 0];
+  let tapeWait = 0, tapeSong, held = false, stereo = 1;
+  function playTape() {
+    tapeWait = 0; setSong(tapeSong); tapeSong = null;
+    sfx('clack'); stereo = .05;
+  }
   function block(L, R, o, n) { // n <= BL
-    if (song && fade > .001) { step(); tick += n / spt; } fade += (fadeTo - fade) * .0016;
+    if (song && fade > .001) { step(); tick += n / spt; } fade += (fadeTo - fade) * (tapeWait ? .048 : .0016);
+    if (stereo < 1) stereo = Math.min(1, stereo + n / (sr * 1.15));
     mL.fill(0); mR.fill(0); sB.fill(0); fB.fill(0);
     for (const v of VO) {
       if (!v.on) continue; const d = v.d, op = d.o, ph = v.ph, e = v.e, st = v.st, A = AL[d.alg]; let pitch = 1; if (v.slide) { v.slide *= .93; if (Math.abs(v.slide) < .02) v.slide = 0; pitch *= Math.pow(2, -v.slide / 12); } if (d.vib) { v.vp += d.vib[0] * n / sr; pitch *= 1 + SIN[(v.vp * SL | 0) & SM] * d.vib[1] * Math.min(1, Math.max(0, v.age / sr - d.vib[2]) * 4); }
@@ -92,12 +100,31 @@ function SynthCore(sr) {
       const s = sB[i], j = (di - dt + DLN) & DLN - 1, x = dl[j], y = dr[j]; dlp += (x - dlp) * .35; drp += (y - drp) * .35; dl[di] = s + drp * .42; dr[di] = dlp * .85; di = di + 1 & DLN - 1; let rv = 0; const ri = (s + (x + y) * .3) * .16 + fB[i] * .035; for (const c of cb) { const o = c.b[c.i]; c.l += (o - c.l) * .55; c.b[c.i] = ri + c.l * .8; if (++c.i >= c.b.length) c.i = 0; rv += o; } for (const a of ap) { const o = a.b[a.i], z = rv + o * .5; a.b[a.i] = z; rv = o - z * .5; if (++a.i >= a.b.length) a.i = 0; }
       // engine: a flat-plane V8 out of two FM pairs
       let en = 0; if (E.on > .01) { const f = 34 + E.rpm * 118; E.p += f / sr; E.p2 += f * 1.5 / sr; const a = SIN[(E.p * .5 * SL | 0) & SM], nn = rnd(); E.lp += (nn - E.lp) * .06; en = SIN[((E.p + a * .34 + E.lp * .22 * (1 + E.off)) * SL | 0) & SM] * .5 + SIN[((E.p2 * 2 + SIN[(E.p * SL | 0) & SM] * (.18 + E.gas * .22)) * SL | 0) & SM] * .26 * (.35 + E.gas); en = Math.tanh(en * (1.3 + E.gas)) * (.13 + E.gas * .09); E.lp2 += (en - E.lp2) * (.12 + E.rpm * .25); en = E.lp2; E.wind += (nn - E.wind) * (.03 + E.v * .1); en += E.wind * E.v * E.v * .13; if (E.skid > .02) { E.sk += (1010 + 130 * E.wind + E.v * 200) / sr; E.n2 += (nn - E.n2) * .35; en += (SIN[((E.sk + E.n2 * .25) * SL | 0) & SM] * .05 + E.n2 * .05) * E.skid; } if (E.off > .02) en += E.lp * E.off * E.v * 1.1; en *= E.on; if (E.tun > .02) { const z = ri; en *= 1 + E.tun * .3; cb[0].b[cb[0].i] += en * .35 * E.tun; cb[3].b[cb[3].i] += en * .35 * E.tun; } }
+      if (stereo < 1) {
+        const d = (mL[i] - mR[i]) * .5 * (1-stereo);
+        mL[i] -= d; mR[i] += d;
+      }
       const mv = musVol * duck, fx = (fB[i] + en) * sfxVol; let l = (mL[i] + x * .34 + rv * .5) * mv + fx, r = (mR[i] + y * .34 + rv * .46) * mv + fx; l *= .62; r *= .62; L[o + i] = l / (1 + Math.abs(l) * .3); R[o + i] = r / (1 + Math.abs(r) * .3); if (L[o + i] > 1) L[o + i] = 1; else if (L[o + i] < -1) L[o + i] = -1; if (R[o + i] > 1) R[o + i] = 1; else if (R[o + i] < -1) R[o + i] = -1;
     }
   }
   return {
-    render(L, R) { for (let o = 0; o < L.length; o += BL) block(L, R, o, Math.min(BL, L.length - o)); },
-    msg(m) { if (m.song !== undefined) setSong(m.song); if (m.fade !== undefined) fadeTo = m.fade; if (m.sfx) sfx(m.sfx, m.arg); if (m.eng) ET = m.eng; if (m.mus !== undefined) musVol = m.mus; if (m.vol !== undefined) sfxVol = m.vol; if (m.pcm) Object.assign(PCM, m.pcm); if (m.say && PCM[m.say]) speech.push({ b: PCM[m.say], p: 0, w: m.wait || 0 }); },
+    render(L, R) {
+      if (held) { L.fill(0); R.fill(0); return; }
+      for (let o = 0; o < L.length;) {
+        const n = Math.min(BL, L.length-o, tapeWait || BL);
+        block(L,R,o,n); o += n;
+        if (tapeWait && !(tapeWait -= n)) playTape();
+      }
+    },
+    msg(m) {
+      if (m.hold !== undefined) held = m.hold;
+      if (m.tape) {
+        speech.length = 0; tapeSong = m.tape;
+        tapeWait = Math.round(sr*(4-8*60/tapeSong.bpm)); fadeTo = 0; sfx('slide');
+      }
+      if (m.skip && tapeWait) playTape();
+      if (m.song !== undefined) { tapeWait = 0; tapeSong = null; stereo = 1; setSong(m.song); }
+      if (m.fade !== undefined) fadeTo = m.fade; if (m.sfx) sfx(m.sfx, m.arg); if (m.eng) ET = m.eng; if (m.mus !== undefined) musVol = m.mus; if (m.vol !== undefined) sfxVol = m.vol; if (m.pcm) Object.assign(PCM, m.pcm); if (m.say && PCM[m.say]) speech.push({ b: PCM[m.say], p: 0, w: m.wait || 0 }); },
     peak: () => VO.filter(v => v.on).length
   };
 }

@@ -6,7 +6,7 @@ endif
 F = $(D) -Isrc -mcpu=arm7tdmi -mthumb -mthumb-interwork -O2 -fno-strict-aliasing -ffreestanding -fno-common -Wall -Wno-misleading-indentation -Wno-unused-variable -fno-tree-loop-distribute-patterns -fno-builtin
 sunstreak.gba: build/game.elf
 	python3 tools/fix.py build/game.bin $@
-build/game.elf: src/crt0.s src/fast.c src/main.c src/engine.h src/gba.h src/gba.ld build/data.o
+build/game.elf: src/crt0.s src/fast.c src/main.c src/engine.h src/gba.h src/gba.ld src/tour.h src/slide.h src/hydro.h src/tour-ui.h build/tour-art.h build/data.o
 	$(CC) $(F) -c src/main.c -o build/main.o
 	$(CC) $(F) -O3 -c src/fast.c -o build/fast.o
 	$(CC) -mcpu=arm7tdmi -c src/crt0.s -o build/crt0.o
@@ -21,3 +21,7 @@ assets:
 	tools/audio.sh
 	sh tools/export.sh
 	node tools/pack.mjs
+
+build/tour-art.h: tools/tour-art.mjs
+	mkdir -p build
+	node tools/tour-art.mjs

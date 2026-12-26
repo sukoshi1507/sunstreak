@@ -12,6 +12,25 @@ static color_t fb[240 * 160]; static unsigned sym(const char *map, const char *n
 int main(int c, char **v) { // args: rom symfile cmd...
   mLogSetDefaultLogger(&L); struct mCore *k = GBACoreCreate(); k->init(k); mCoreInitConfig(k, 0); k->setVideoBuffer(k, fb, 240); k->setAudioBufferSize(k, 1024); if (!mCoreLoadFile(k, v[1])) return puts("load failed"), 1; k->reset(k); const char *S = v[2]; int maxl = 0, slow = 0, tot = 0, mxvb = 0, mo = 0, mt = 0;
   for (int i = 3; i < c; i++) { char *a = v[i]; if (!strncmp(a, "run:", 4)) { int n = atoi(a + 4), keys = 0; char *p = strchr(a + 4, ':'); if (p) keys = atoi(p + 1); k->setKeys(k, keys); for (int f = 0; f < n; f++) { k->runFrame(k); int l = k->busRead32(k, sym(S, "g_load")); if (l > 1) slow++; if (l > maxl) maxl = l; tot++; int o = k->busRead32(k, sym(S, "g_objs")); if (o > mo) mo = o; o = k->busRead32(k, sym(S, "g_tiles")); if (o > mt) mt = o; } k->setKeys(k, 0); }
+    else if (!strncmp(a,"read:",5)||!strncmp(a,"poke:",5)) {
+      char name[64]; int off=0,value=0;
+      int count=sscanf(a+5,"%63[^:]:%d:%d",name,&off,&value);
+      if(count<2 || off<0 || (off&3))return 2;
+      unsigned addr=sym(S,name)+off;
+      if(*a=='p'){if(count!=3)return 2;k->busWrite32(k,addr,value);}
+      else printf("%s+%d=%d ",name,off,(int)k->busRead32(k,addr));
+    }
+    else if (!strncmp(a,"import:",7)||!strncmp(a,"export:",7)) {
+      unsigned char data[32768]; int input=(*a=='i');
+      FILE *file=fopen(a+7,input?"rb":"wb"); if(!file)return 3;
+      if(input&&fread(data,1,sizeof data,file)!=sizeof data)return 4;
+      for(unsigned j=0;j<sizeof data;j++){
+        if(input)k->busWrite8(k,0x0e000000+j,data[j]);
+        else data[j]=k->busRead8(k,0x0e000000+j);
+      }
+      if(!input&&fwrite(data,1,sizeof data,file)!=sizeof data)return 5;
+      fclose(file);
+    }
     else if (!strncmp(a, "shot:", 5)) { FILE *f = fopen(a + 5, "wb"); fprintf(f, "P6 240 160 255\n"); for (int q = 0; q < 240 * 160; q++) { unsigned x = fb[q]; fputc(x & 255, f); fputc(x >> 8 & 255, f); fputc(x >> 16 & 255, f); } fclose(f); }
     else if (!strncmp(a, "set:", 4)) { char *e = strchr(a + 4, '='); *e = 0; k->busWrite32(k, sym(S, a + 4), atoi(e + 1)); }
     else if (!strncmp(a, "secs:", 5)) { int n = atoi(a + 5); for (int q = 0; q < n; q++) { int s0 = k->busRead32(k, sym(S, "g_sec")), f = 0, st = 2, sl = 0; while (f < 9000) { k->runFrame(k); f++; st = k->busRead32(k, sym(S, "g_state")); if ((int)k->busRead32(k, sym(S, "g_load")) > 1) sl++; if ((int)k->busRead32(k, sym(S, "g_sec")) != s0 || st != 2) break; } printf("[sec %d: %.1fs left %d crash %d state %d slow %d] ", s0, f / 60., (int)k->busRead32(k, sym(S, "g_time")) / 60, (int)k->busRead32(k, sym(S, "g_crash")), st, sl); if (st != 2) break; } puts(""); }

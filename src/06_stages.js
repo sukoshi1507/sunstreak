@@ -89,7 +89,7 @@ const STAGES = [
 ];
 const NST = STAGES.length, SECN = NST * 3, START = 60, TOTAL = START + SECN * SEC_LEN, TAIL = 260;
 // Section time limits in seconds, measured with the autopilot (tools/tune.mjs) and padded; filled below
-const TIME = [82, 72, 72, 74, 75, 77, 74, 77, 74, 72, 73, 76, 73, 72, 73, 69, 69, 70, 67, 67, 67, 67, 68, 68];
+const TIME = [82, 72, 72, 74, 75, 77, 74, 77, 74, 78, 78, 80, 73, 72, 73, 69, 69, 70, 67, 67, 67, 67, 68, 68];
 // ---------------------------------------------------------------- the road
 const NSEG = TOTAL + TAIL;
 const T = { curve: new Float32Array(NSEG + 1), y: new Float32Array(NSEG + 2), st: new Uint8Array(NSEG + 1), sec: new Uint8Array(NSEG + 1), tun: new Uint8Array(NSEG + 1), wL: new Array(NSEG + 1), wR: new Array(NSEG + 1), props: new Array(NSEG + 1), ev: [] };
