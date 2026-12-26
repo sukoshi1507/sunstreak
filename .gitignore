@@ -1,2 +1,3 @@
 gba/build/
 node_modules/
+*.sav
