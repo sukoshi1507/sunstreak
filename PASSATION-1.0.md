@@ -1,5 +1,7 @@
 # SUNSTREAK 1.0 — passation pour la publication
 
+**Terminée le 26 décembre 2026.** Les deux releases v1.0.1 sont en ligne. Ce document reste comme trace de la procédure, ne pas la relancer.
+
 ## Mission
 
 Préparer deux commits, pousser les deux branches main et leurs tags, puis publier deux releases GitHub liées. Le propriétaire doit autoriser ces opérations externes dans ta session. Les modifications et téléchargements sont prêts sur le PC de développement. Aucun commit de publication, push, tag ou brouillon GitHub n’a été créé pendant la préparation.
@@ -19,7 +21,7 @@ Utiliser le même shell Bash pour les blocs suivants. Les deux arbres contiennen
 
 ```bash
 set -euo pipefail
-G=/home/sukoshi/Documents/5Customs/NEWG
+G=/home/sukoshi/Documents/5Customs/sunstreak
 P=/home/sukoshi/Documents/MisterPI/doujin/sunstreak-pinedra
 A=sukoshi1507/sunstreak
 B=sukoshi1507/sunstreak-pinedra

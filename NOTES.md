@@ -1,8 +1,10 @@
 # SUNSTREAK, notes de reprise (26/12/2026)
 
-## SUNSTREAK 1.0 · préparation de la publication 1.0.1
+## SUNSTREAK 1.0 · version 1.0.1 publiée le 26 décembre 2026
 
-[Passation pour le partenaire](PASSATION-1.0.md). La version de référence reste la 0.5.1 testée. GitHub héberge déjà une ancienne publication v1.0.0.
+[Jouer en ligne](https://sukoshi1507.github.io/sunstreak/) · [Navigateur et GBA](https://github.com/sukoshi1507/sunstreak/releases/tag/v1.0.1) · [MiSTer SD et HD](https://github.com/sukoshi1507/sunstreak-pinedra/releases/tag/v1.0.1) · [Procédure suivie](PASSATION-1.0.md)
+
+Le jeu est celui de la 0.5.1 testée. Le site suit `main`, donc pousser un nouvel `index.html` le met à jour. Proposition à Pinedra Collection en attente de relecture, [PR 202](https://github.com/pinedra-collection/collection/pull/202). Elle utilise un commit précis du portage et les ZIP v1.0.1, à ne pas remplacer. Le dossier local s’appelait NEWG avant cette publication.
 
 ## Performances 0.5.1
 

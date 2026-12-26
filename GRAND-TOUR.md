@@ -74,7 +74,7 @@ Chaque choix ajoute un bit à `G.tour.route`, gauche 0 ou droite 1. Par exemple,
 
 ## Reproduire les contrôles
 
-Depuis NEWG, reconstruire le jeu puis utiliser des profils Chromium temporaires.
+Depuis la racine du dépôt, reconstruire le jeu puis utiliser des profils Chromium temporaires.
 
 ```bash
 node build.mjs
