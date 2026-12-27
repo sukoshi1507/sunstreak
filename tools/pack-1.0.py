@@ -1,4 +1,6 @@
-"""Package the verified SUNSTREAK 0.5.1 payload for 1.0.1 without deploying."""
+"""Package the verified SUNSTREAK 0.5.1 payload for 1.0.1 without deploying.
+
+Run it from the v1.0.1 tag. Later releases have their own script."""
 from hashlib import sha256
 from pathlib import Path
 import shutil

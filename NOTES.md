@@ -1,4 +1,8 @@
-# SUNSTREAK, notes de reprise (26/12/2026)
+# SUNSTREAK, notes de reprise (27/12/2026)
+
+## 1.0.2 · navigateur et GBA · 27 décembre 2026
+
+Seul l’en-tête de la page change, avec une seule balise `description`. Le code du jeu et la ROM GBA sont identiques à la 1.0.1. Le portage MiSTer reste en 1.0.1. Préparer les fichiers avec `python3 tools/pack-1.0.2.py`. Le script `pack-1.0.py` sert uniquement au tag v1.0.1.
 
 ## SUNSTREAK 1.0 · version 1.0.1 publiée le 26 décembre 2026
 

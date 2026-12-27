@@ -1,6 +1,6 @@
 # SUNSTREAK 1.0
 
-Release 1.0.1 uses the tested 0.5.1 build. [MiSTer SD and HD](https://github.com/sukoshi1507/sunstreak-pinedra) · [Performance tests](PERF-0.5.1.md)
+Release 1.0.2 uses the tested 0.5.1 build. [MiSTer SD and HD](https://github.com/sukoshi1507/sunstreak-pinedra) · [Performance tests](PERF-0.5.1.md)
 
 An arcade racer in 320x200 real pixels, with an optional 640x360 HD mode: eight worlds, 24 checkpoints, about 24 minutes flat out.
 
