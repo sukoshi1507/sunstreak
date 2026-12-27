@@ -79,3 +79,7 @@ track, palettes and music from the browser version (needs Node, Chromium).
 `gba/tools/pace.sh` (autopilot timing of every stage) and `gba/tools/tour.sh <dir>` (screenshots, needs ImageMagick).
 
 Voices were generated with Piper using the public-domain LJ Speech voice. Everything else is original and made in code.
+
+## License
+
+[MIT](LICENSE), for the code, pictures and music. The one exception is `gba/src/logo.bin`, the logo Nintendo requires in the header of every GBA cartridge. It is not mine to license, and the ROM contains it.
